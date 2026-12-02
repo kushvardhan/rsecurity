@@ -37,26 +37,26 @@ function getAnchorPositions(w: number, h: number, gap: number, viewportWidth: nu
   if (anchorCache.has(cacheKey)) {
     return anchorCache.get(cacheKey)!;
   }
-  
+
   const calcExtent = (k: number) => {
     const absExt = k;
     const scale = Math.max(0.72, 1 - absExt * 0.07);
     const tiltY = Math.min(absExt, 2) * -7;
     const tiltZ = Math.min(absExt, 2.5) * (viewportWidth < 640 ? 2.25 : 3);
-    
+
     const radY = Math.abs(tiltY) * Math.PI / 180;
     const radZ = Math.abs(tiltZ) * Math.PI / 180;
-    
+
     const ext = (w * scale * Math.cos(radY) / 2) * Math.cos(radZ) + (h * scale / 2) * Math.sin(radZ);
     const perspectiveFactor = 1 + (absExt * 0.06);
     return ext * perspectiveFactor;
   };
-  
+
   const anchorX: number[] = [0];
   for (let k = 1; k <= 5; k++) {
     anchorX[k] = anchorX[k - 1] + calcExtent(k - 1) + calcExtent(k) + gap;
   }
-  
+
   anchorCache.set(cacheKey, anchorX);
   return anchorX;
 }
@@ -193,11 +193,11 @@ export function Awards() {
 
       // Get or compute card dimensions
       const cardH = cardDimensions.current.h;
-      
+
       // Only recalculate config when viewport changes significantly
       const { w, gap } = getViewportConfig(vW);
       const h = cardH || w * (14 / 9);
-      
+
       if (w !== cardConfigRef.current.w || h !== cardConfigRef.current.h || gap !== cardConfigRef.current.gap) {
         cardConfigRef.current = { w, h, gap };
         anchorPositionsRef.current = getAnchorPositions(w, h, gap, vW);
@@ -247,7 +247,7 @@ export function Awards() {
 
         if (stylesCache.current[i] !== cacheKey) {
           stylesCache.current[i] = cacheKey;
-          
+
           // Batch all style changes in one operation
           el.style.cssText = `
             z-index: ${zIndex};
@@ -339,8 +339,9 @@ export function Awards() {
       data-tone="light"
       className="relative isolate w-full bg-[#f5f2eba6] py-8 sm:py-12 md:py-18 overflow-hidden border-y border-[#DDD7CD] shadow-[inset_0_4px_16px_rgba(0,0,0,0.025),inset_0_-4px_16px_rgba(0,0,0,0.025)]"
     >
+
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center mb-4 sm:mb-6 relative z-20">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#7A1426]/5 border border-[#7A1426]/10 mb-4 shadow-sm">
+        <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-[#7A1426]/5 border border-[#7A1426]/10 mb-4 shadow-sm">
           <Star className="w-3.5 h-3.5 text-[#7A1426] fill-[#7A1426]" />
           <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#7A1426]">
             30+ Years of Distinguished Service
@@ -348,14 +349,16 @@ export function Awards() {
         </div>
 
         <SectionHeader
-          title="Recognised at the"
-          accentWord="highest levels."
+          title="Awards &"
+          accentWord="Recognition."
+          className="mb-2"
         />
 
         <p className="mt-2 text-xs sm:text-sm md:text-base text-neutral-600 max-w-xl mx-auto leading-relaxed">
           Honoured by state governments, industry leaders, and national security institutions for unyielding discipline, vigilance, and field execution.
         </p>
       </div>
+
 
       <div
         ref={containerRef}

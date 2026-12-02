@@ -580,3 +580,24 @@ html:not([data-preloaded="1"]):not([data-ready="1"]) header {
   pointer-events: none !important;
   visibility: hidden;
 }
+
+
+@keyframes spotlightEnter {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes newsMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

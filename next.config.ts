@@ -21,12 +21,17 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.pexels.com",
-        pathname: "/photos/35562107/pexels-photo-35562107.png",
-      },
-    ],
+  {
+    protocol: "https",
+    hostname: "images.pexels.com",
+    pathname: "/photos/35562107/pexels-photo-35562107.png",
+  },
+  {
+    protocol: "https",
+    hostname: "rsecurity.in",
+    pathname: "/images/**",
+  },
+],
   },
   experimental: {
     agentFeedback: true,
