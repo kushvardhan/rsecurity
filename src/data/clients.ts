@@ -6,8 +6,8 @@ export type ClientData = {
 };
 
 export const CLIENTS_HEADING = {
-  part1: "TRUSTED BY",
-  part2: "Giants",
+  part1: "TRUSTED",
+  part2: "Partners",
 };
 
 export const CLIENTS: ClientData[] = [
