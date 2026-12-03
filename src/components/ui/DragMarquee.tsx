@@ -7,6 +7,9 @@ interface DragMarqueeProps {
   children: React.ReactNode;
   speed?: number; // pixels per second
   direction?: "left" | "right";
+  gap?: number;
+  fade?: boolean;
+  pauseOnHover?: boolean;
   className?: string;
 }
 
@@ -14,16 +17,21 @@ export function DragMarquee({
   children,
   speed = 36,
   direction = "left",
+  gap = 0,
+  fade = false,
+  pauseOnHover = false,
   className,
 }: DragMarqueeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const firstSetRef = useRef<HTMLDivElement>(null);
+  const itemGap = Math.max(0, gap);
 
   const state = useRef({
     offset: 0,
     setWidth: 0,
     isDragging: false,
+    isHovered: false,
     lastX: 0,
     lastMoveTime: 0,
     velocity: 0,
@@ -46,7 +54,7 @@ export function DragMarquee({
     if (!firstSet) return;
 
     const measure = () => {
-      const width = firstSet.getBoundingClientRect().width;
+      const width = firstSet.getBoundingClientRect().width + itemGap;
       if (width > 0) {
         const prevWidth = state.current.setWidth;
         state.current.setWidth = width;
@@ -61,7 +69,7 @@ export function DragMarquee({
     const observer = new ResizeObserver(measure);
     observer.observe(firstSet);
     return () => observer.disconnect();
-  }, [direction, children]);
+  }, [direction, children, itemGap]);
 
   useEffect(() => {
     let rafId = 0;
@@ -72,7 +80,7 @@ export function DragMarquee({
       const dt = Math.min((now - s.lastRafTime) / 1000, 0.05);
       s.lastRafTime = now;
 
-      if (!s.isDragging && s.setWidth > 0) {
+      if (!s.isDragging && !(pauseOnHover && s.isHovered) && s.setWidth > 0) {
         const dirSign = direction === "left" ? -1 : 1;
         let nextOffset = s.offset + dirSign * speed * dt;
 
@@ -92,7 +100,7 @@ export function DragMarquee({
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [direction, speed]);
+  }, [direction, speed, pauseOnHover]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -160,20 +168,36 @@ export function DragMarquee({
       onPointerMove={handlePointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onMouseEnter={() => {
+        state.current.isHovered = true;
+      }}
+      onMouseLeave={() => {
+        state.current.isHovered = false;
+      }}
       className={cn(
         "relative w-full overflow-hidden touch-pan-y cursor-grab data-[dragging=true]:cursor-grabbing",
         className
       )}
+      style={
+        fade
+          ? {
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+            }
+          : undefined
+      }
     >
       <div
         ref={trackRef}
         className="flex w-max will-change-transform"
-        style={{ transform: "translate3d(0px, 0, 0)" }}
+        style={{ gap: `${itemGap}px`, transform: "translate3d(0px, 0, 0)" }}
       >
-        <div ref={firstSetRef} className="flex shrink-0">
+        <div ref={firstSetRef} className="flex shrink-0" style={{ gap: `${itemGap}px` }}>
           {children}
         </div>
-        <div className="flex shrink-0" aria-hidden="true">
+        <div className="flex shrink-0" style={{ gap: `${itemGap}px` }} aria-hidden="true">
           {children}
         </div>
       </div>
