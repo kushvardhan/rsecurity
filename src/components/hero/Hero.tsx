@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, useSyncExternalStore, useMemo } from "react";
+import {
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+  useSyncExternalStore,
+  useMemo,
+} from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/src/lib/cn";
@@ -11,15 +18,15 @@ import { usePreloaderDone } from "@/src/lib/preloader";
 export type HeroMobileTextMode = "overlay" | "below";
 
 /**
- * Constants:
- * HERO_MOBILE_RATIO: The natural aspect ratio of the hero photographs,
- * all supplied at 16:9 (1.78), so the mobile frame matches the asset ratio.
- * HERO_MOBILE_TEXT: "overlay" | "below" (default "overlay").
+- Constants:
+- HERO_MOBILE_RATIO: The natural aspect ratio of the hero photographs,
+- all supplied at 16:9 (1.78), so the mobile frame matches the asset ratio.
+- HERO_MOBILE_TEXT: "overlay" | "below" (default "overlay").
  */
 export const HERO_MOBILE_RATIO = 1.78;
 export const HERO_MOBILE_TEXT: HeroMobileTextMode = "overlay";
 
-const SLIDE_DURATION = 4500;
+const SLIDE_DURATION = 5000;
 const SWIPE_THRESHOLD = 40;
 
 function subscribeHeroMode(callback: () => void) {
@@ -54,7 +61,6 @@ export function Hero({
 } = {}) {
   const preloaderDone = usePreloaderDone();
   const [active, setActive] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const reduce = useReducedMotion();
   const touchStartX = useRef<number | null>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -100,12 +106,12 @@ export function Hero({
     return () => window.removeEventListener("keydown", onKey);
   }, [nextSlide, prevSlide]);
 
-  // Autoplay every 4.5s
+  // Autoplay every 5s (continues regardless of hover)
   useEffect(() => {
-    if (isPaused || !preloaderDone) return;
+    if (!preloaderDone) return;
     const timer = setTimeout(nextSlide, SLIDE_DURATION);
     return () => clearTimeout(timer);
-  }, [active, isPaused, nextSlide, preloaderDone]);
+  }, [active, nextSlide, preloaderDone]);
 
   // Preload next slide image
   useEffect(() => {
@@ -162,46 +168,53 @@ export function Hero({
   }, [active]);
 
   // Memoize slide elements to prevent unnecessary re-renders
-  const slides = useMemo(() => HERO_SLIDES.map((slide, i) => {
-    const isActive = i === active;
-    const isPriority = i === 0 || i === active || i === ((active + 1) % HERO_SLIDES.length);
-    
-    return (
-      <div
-        key={i}
-        className={cn(
-          "absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out",
-          isActive ? "opacity-100 z-10" : "opacity-0 pointer-events-none z-0"
-        )}
-        aria-hidden={!isActive}
-      >
-        <div
-          className={cn(
-            "relative w-full h-full transform-gpu",
-            isActive && !reduce && preloaderDone && "hero-zoom"
-          )}
-        >
-          <Image
-            src={slide.src}
-            alt={slide.alt}
-            fill
-            priority={isPriority}
-            loading={isPriority ? undefined : "lazy"}
-            className="object-cover w-full h-full [object-position:var(--focal-mob)] hero-focal-desk"
-            style={
-              {
-                "--focal-mob": slide.focalMobile || "50% top",
-                "--focal-desk": slide.focal || "center top",
-              } as React.CSSProperties
-            }
-            sizes="100vw"
-            placeholder="blur"
-            blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%231a0406'/%3E%3C/svg%3E"
-          />
-        </div>
-      </div>
-    );
-  }), [active, reduce, preloaderDone]);
+  const slides = useMemo(
+    () =>
+      HERO_SLIDES.map((slide, i) => {
+        const isActive = i === active;
+        const isPriority =
+          i === 0 || i === active || i === (active + 1) % HERO_SLIDES.length;
+
+        return (
+          <div
+            key={i}
+            className={cn(
+              "absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out",
+              isActive
+                ? "opacity-100 z-10"
+                : "opacity-0 pointer-events-none z-0"
+            )}
+            aria-hidden={!isActive}
+          >
+            <div
+              className={cn(
+                "relative w-full h-full transform-gpu",
+                isActive && !reduce && preloaderDone && "hero-zoom"
+              )}
+            >
+              <Image
+                src={slide.src}
+                alt={slide.alt}
+                fill
+                priority={isPriority}
+                loading={isPriority ? undefined : "lazy"}
+                className="object-cover w-full h-full [object-position:var(--focal-mob)] hero-focal-desk"
+                style={
+                  {
+                    "--focal-mob": slide.focalMobile || "50% top",
+                    "--focal-desk": slide.focal || "center top",
+                  } as React.CSSProperties
+                }
+                sizes="100vw"
+                placeholder="blur"
+                blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%231a0406'/%3E%3C/svg%3E"
+              />
+            </div>
+          </div>
+        );
+      }),
+    [active, reduce, preloaderDone]
+  );
 
   return (
     <>
@@ -212,9 +225,7 @@ export function Hero({
         aria-label="Hero"
         className={cn(
           "relative w-full bg-[#0F0E0D] text-white overflow-hidden m-0 p-0",
-          isBelowMode
-            ? "flex flex-col"
-            : "grid grid-cols-1 grid-rows-1",
+          isBelowMode ? "flex flex-col" : "grid grid-cols-1 grid-rows-1",
           "hero-layout hero-h95"
         )}
         style={
@@ -222,8 +233,6 @@ export function Hero({
             "--hero-mobile-ratio": HERO_MOBILE_RATIO,
           } as React.CSSProperties
         }
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         tabIndex={-1}
@@ -266,10 +275,10 @@ export function Hero({
                     <div className="w-full h-full bg-white" />
                   ) : isCurrent ? (
                     <motion.div
-                      key={`story-bar-${active}-${isPaused}`}
+                      key={`story-bar-${active}`}
                       className="h-full bg-white origin-left"
                       initial={{ scaleX: 0 }}
-                      animate={{ scaleX: isPaused ? 0 : 1 }}
+                      animate={{ scaleX: preloaderDone ? 1 : 0 }}
                       transition={{
                         duration: SLIDE_DURATION / 1000,
                         ease: "linear",
@@ -283,8 +292,8 @@ export function Hero({
 
           {/* Desktop Scrim — brand-tinted cinematic wash for text contrast */}
           <div className="hidden hero-scrim-desk absolute inset-0 z-20 pointer-events-none">
-            <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(18,4,8,0.7)_0%,rgba(26,6,10,0.46)_34%,rgba(26,6,10,0.12)_64%,rgba(26,6,10,0)_84%)]" />
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#120407]/55 via-[#120407]/15 to-transparent" />
+            <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(18,4,8,0.72)_0%,rgba(26,6,10,0.48)_36%,rgba(26,6,10,0.12)_66%,rgba(26,6,10,0)_86%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#120407]/60 via-[#120407]/18 to-transparent" />
             <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0F0E0D]/25 to-transparent" />
           </div>
 
@@ -296,48 +305,37 @@ export function Hero({
         <div
           className={cn(
             "w-full pointer-events-none",
-            !isBelowMode && "col-start-1 row-start-1 relative z-20 flex flex-col justify-end h-full",
+            !isBelowMode &&
+              "col-start-1 row-start-1 relative z-20 flex flex-col justify-end h-full sm:-mb-2 lg:-mb-12 xl:-mb-14",
             isBelowMode && "hidden hero-below-hidden",
             "hero-content"
           )}
         >
-          {/* Overlay Gradient on Mobile (< 640px) so top half of photo stays clear */}
-              {!isBelowMode && (
-                <div
-                  className="hero-below-hidden absolute inset-0 pointer-events-none z-0"
-                  style={{
-                    background:
-                      "linear-gradient(to top, rgba(42,6,12,.88) 0%, rgba(42,6,12,.6) 38%, transparent 70%)",
-                  }}
-                  aria-hidden="true"
-                />
-              )}
+          {/* Overlay Gradient on Mobile & Tablet so lower text remains crisp */}
+          {!isBelowMode && (
+            <div
+              className="hero-below-hidden absolute inset-0 pointer-events-none z-0"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(42,6,12,.86) 0%, rgba(42,6,12,.52) 34%, transparent 66%)",
+              }}
+              aria-hidden="true"
+            />
+          )}
 
           {/* Content Block */}
-          <div className="relative z-10 w-full hero-block pointer-events-auto px-4 pb-3 pt-6">
-            {/* Kicker (Mobile: 10.5px, bold, uppercase) */}
-            {/* <div className="block hero-kicker-hidden text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#FF8595] leading-tight mb-1 truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-              {current.caption}
-            </div> */}
-
+          <div className="relative z-10 w-full hero-block pointer-events-auto px-3.5 pb-1.5 pt-6 sm:px-6 sm:pb-2.5 sm:pt-10 lg:px-10 xl:px-14 lg:pb-1 xl:pb-1.5 lg:pt-14">
             {/* Headline H1 */}
             <h1
-              className="text-white font-bold hero-h1 text-[clamp(1.15rem,6vw,1.45rem)] leading-[1.18] tracking-tight mb-2 line-clamp-3"
+              className="text-white font-bold hero-h1 text-[clamp(1.02rem,4.5vw,1.22rem)] sm:text-[clamp(1.55rem,3.6vw,2rem)] leading-[1.16] sm:leading-[1.15] lg:leading-[1.13] tracking-[-0.01em] sm:tracking-[-0.015em] lg:tracking-[-0.02em] mb-1 sm:mb-2 lg:mb-1 max-w-[85%] sm:max-w-none lg:max-w-[680px] xl:max-w-[740px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]"
               style={{ fontFamily: "'Newsreader', serif" }}
             >
-              Trusted Security, Human Resource & Training Service Provider {" "}
+              Trusted Security, Human Resource &amp; Training Service Provider{" "}
               <em className="not-italic text-[#FF8595] italic font-normal">
                 Since 1995
-              </em>.
+              </em>
+              .
             </h1>
-
-            {/* Subtext (Hidden below 640px in overlay mode) */}
-            {/* <p
-              className="hidden hero-p text-[16px] leading-relaxed text-white/90 font-normal max-w-[480px]"
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
-              A pioneer in Jharkhand’s private security industry — an Ex-Servicemen enterprise, ISO 9001:2015 certified, and committed to quality, training, and compliance.
-            </p> */}
           </div>
         </div>
 
@@ -349,15 +347,16 @@ export function Hero({
               {current.caption}
             </div>
 
-            {/* H1: clamp(1.05rem, 5.4vw, 1.3rem), weight 700, max 3 lines */}
+            {/* H1: compact on small screens, preserved on tablet */}
             <h1
-              className="text-white font-bold text-[clamp(1.15rem,6vw,1.45rem)] leading-[1.18] tracking-tight mb-1.5 line-clamp-3"
+              className="text-white font-bold text-[clamp(1.02rem,4.5vw,1.22rem)] sm:text-[clamp(1.55rem,3.6vw,2rem)] leading-[1.16] sm:leading-[1.15] tracking-tight mb-1.5 line-clamp-3"
               style={{ fontFamily: "'Newsreader', serif" }}
             >
-              Trusted Security & Manpower Solutions{" "}
+              Trusted Security &amp; Manpower Solutions{" "}
               <em className="not-italic text-[#FF8595] italic font-normal">
                 Since 1995
-              </em>.
+              </em>
+              .
             </h1>
 
             {/* Sub paragraph: shown in below mode */}
@@ -365,7 +364,9 @@ export function Hero({
               className="text-[13px] leading-relaxed text-white/90 font-normal"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
-              A pioneer in Jharkhand’s private security industry — an Ex-Servicemen enterprise, ISO 9001:2015 certified, and committed to quality, training, and compliance.
+              A pioneer in Jharkhand’s private security industry — an
+              Ex-Servicemen enterprise, ISO 9001:2015 certified, and committed
+              to quality, training, and compliance.
             </p>
           </div>
         )}
@@ -432,7 +433,7 @@ export function Hero({
                         <motion.div
                           className="h-full bg-white origin-left"
                           initial={{ scaleX: 0 }}
-                          animate={{ scaleX: isPaused ? 0 : 1 }}
+                          animate={{ scaleX: preloaderDone ? 1 : 0 }}
                           transition={{
                             duration: SLIDE_DURATION / 1000,
                             ease: "linear",

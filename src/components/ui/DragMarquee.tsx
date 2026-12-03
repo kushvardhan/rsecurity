@@ -1,288 +1,205 @@
 "use client";
 
-import {
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-} from "react";
-import { useReducedMotion } from "motion/react";
+import React, { useEffect, useRef } from "react";
 import { cn } from "@/src/lib/cn";
 
-type DragMarqueeProps = {
-  children: ReactNode;
+interface DragMarqueeProps {
+  children: React.ReactNode;
+  speed?: number; // pixels per second
   direction?: "left" | "right";
-  /** Auto speed in pixels per second */
-  speed?: number;
-  /** Gap between children in px */
   gap?: number;
-  draggable?: boolean;
-  pauseOnHover?: boolean;
-  /** Adds a linear-gradient mask to fade the left/right edges */
   fade?: boolean;
-  ariaLabel?: string;
+  pauseOnHover?: boolean;
   className?: string;
-  onProgress?: (progress: number) => void;
-  hideCursor?: boolean;
-};
+}
 
 export function DragMarquee({
   children,
+  speed = 36,
   direction = "left",
-  speed = 40,
-  gap = 24,
-  draggable = true,
-  pauseOnHover = true,
+  gap = 0,
   fade = false,
-  ariaLabel = "Marquee",
+  pauseOnHover = false,
   className,
-  onProgress,
-  hideCursor = false,
 }: DragMarqueeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const setRef = useRef<HTMLDivElement>(null);
-
-  const [repeats, setRepeats] = useState<number>(2);
-
-  const reduceMotion = useReducedMotion();
+  const firstSetRef = useRef<HTMLDivElement>(null);
+  const itemGap = Math.max(0, gap);
 
   const state = useRef({
-    x: 0,
-    velocity: direction === "right" ? speed : -speed,
-    baseVelocity: direction === "right" ? speed : -speed,
-    isDragging: false,
-    dragStartPoint: 0,
-    dragStartX: 0,
-    lastTime: 0,
-    lastPoint: 0,
-    pointerDownTime: 0,
-    distanceDragged: 0,
-    isHovered: false,
-    isVisible: true,
-    isHidden: false,
-    isPaused: false,
+    offset: 0,
     setWidth: 0,
+    isDragging: false,
+    isHovered: false,
+    lastX: 0,
+    lastMoveTime: 0,
+    velocity: 0,
+    lastRafTime: 0,
   });
 
-  const rafId = useRef<number>(0);
-  const lastFrameTime = useRef(0);
-  const progressThrottle = useRef(0);
+  const applyTransform = (rawOffset: number) => {
+    const s = state.current;
+    const track = trackRef.current;
+    if (!track || s.setWidth <= 0) return;
 
-  const measure = useCallback(() => {
-    if (!containerRef.current || !setRef.current) return;
-    const cWidth = containerRef.current.offsetWidth;
-    const sWidth = setRef.current.offsetWidth + gap;
-    state.current.setWidth = sWidth;
-
-    if (sWidth > 0 && cWidth > 0) {
-      const needed = Math.ceil((cWidth * 2) / sWidth) + 1;
-      if (needed !== repeats) setRepeats(needed);
-    }
-  }, [gap, repeats]);
+    // Exact modulo wrap into [-setWidth, 0)
+    const wrapped = ((rawOffset % s.setWidth) + s.setWidth) % s.setWidth - s.setWidth;
+    s.offset = wrapped;
+    track.style.transform = `translate3d(${wrapped.toFixed(2)}px, 0, 0)`;
+  };
 
   useEffect(() => {
+    const firstSet = firstSetRef.current;
+    if (!firstSet) return;
+
+    const measure = () => {
+      const width = firstSet.getBoundingClientRect().width + itemGap;
+      if (width > 0) {
+        const prevWidth = state.current.setWidth;
+        state.current.setWidth = width;
+        if (prevWidth === 0) {
+          state.current.offset = direction === "right" ? -width : 0;
+        }
+        applyTransform(state.current.offset);
+      }
+    };
+
     measure();
     const observer = new ResizeObserver(measure);
-    if (containerRef.current) observer.observe(containerRef.current);
-    if (setRef.current) observer.observe(setRef.current);
+    observer.observe(firstSet);
     return () => observer.disconnect();
-  }, [measure]);
+  }, [direction, children, itemGap]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const ob = new IntersectionObserver((entries) => {
-      state.current.isVisible = entries[0].isIntersecting;
-    });
-    ob.observe(containerRef.current);
-    return () => ob.disconnect();
-  }, []);
+    let rafId = 0;
+    state.current.lastRafTime = performance.now();
 
-  useEffect(() => {
-    const handleVis = () => {
-      state.current.isHidden = document.hidden;
-    };
-    document.addEventListener("visibilitychange", handleVis);
-    return () => document.removeEventListener("visibilitychange", handleVis);
-  }, []);
+    const step = (now: number) => {
+      const s = state.current;
+      const dt = Math.min((now - s.lastRafTime) / 1000, 0.05);
+      s.lastRafTime = now;
 
-  useEffect(() => {
-    const s = state.current;
-    const newBase = reduceMotion ? 0 : direction === "right" ? speed : -speed;
-    s.baseVelocity = newBase;
-    if (!s.isDragging) s.velocity = newBase;
-  }, [direction, speed, reduceMotion]);
+      if (!s.isDragging && !(pauseOnHover && s.isHovered) && s.setWidth > 0) {
+        const dirSign = direction === "left" ? -1 : 1;
+        let nextOffset = s.offset + dirSign * speed * dt;
 
-  // Optimized animation loop with throttling
-  useEffect(() => {
-    const s = state.current;
-    if (s.lastTime === 0) s.lastTime = performance.now();
-
-    const loop = (time: number) => {
-      // Throttle to ~60fps (16.67ms)
-      if (time - lastFrameTime.current < 16) {
-        rafId.current = requestAnimationFrame(loop);
-        return;
-      }
-      lastFrameTime.current = time;
-
-      const dt = Math.min((time - s.lastTime) / 1000, 0.1);
-      s.lastTime = time;
-
-      const shouldAutoPlay =
-        !s.isHovered &&
-        !s.isHidden &&
-        s.isVisible &&
-        !s.isPaused &&
-        !reduceMotion;
-
-      if (!s.isDragging) {
-        const diff = s.baseVelocity - s.velocity;
-        if (Math.abs(diff) > 1) {
-          s.velocity += diff * 12 * dt;
+        if (Math.abs(s.velocity) > 1) {
+          nextOffset += s.velocity * dt;
+          // Smooth exponential friction
+          s.velocity *= Math.exp(-6 * dt);
         } else {
-          s.velocity = shouldAutoPlay ? s.baseVelocity : 0;
+          s.velocity = 0;
         }
+
+        applyTransform(nextOffset);
       }
 
-      s.x += s.velocity * dt;
-
-      if (s.setWidth > 0 && Math.abs(s.velocity) > 0) {
-        s.x = ((s.x % s.setWidth) + s.setWidth) % s.setWidth;
-        const finalX = s.x - s.setWidth;
-        if (trackRef.current) {
-          trackRef.current.style.transform = `translate3d(${finalX}px, 0, 0)`;
-        }
-
-        // Throttle progress callback to max 10fps
-        if (onProgress && time - progressThrottle.current > 100) {
-          progressThrottle.current = time;
-          const pct = Math.abs(s.x) / s.setWidth;
-          onProgress(direction === 'right' ? pct : 1 - pct);
-        }
-      }
-
-      rafId.current = requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(step);
     };
 
-    rafId.current = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId.current);
-  }, [reduceMotion, onProgress, direction]);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [direction, speed, pauseOnHover]);
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (!draggable) return;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
     const s = state.current;
     s.isDragging = true;
-    s.dragStartPoint = e.clientX;
-    s.dragStartX = s.x;
-    s.lastPoint = e.clientX;
-    s.pointerDownTime = Date.now();
-    s.distanceDragged = 0;
-    (e.target as Element).setPointerCapture(e.pointerId);
-    if (!hideCursor && containerRef.current) containerRef.current.style.cursor = "grabbing";
-  };
+    s.lastX = e.clientX;
+    s.lastMoveTime = performance.now();
+    s.velocity = 0;
 
-  const onPointerMove = (e: React.PointerEvent) => {
-    const s = state.current;
-    if (s.isDragging) {
-      if (e.buttons === 0) {
-        onPointerUp(e);
-        return;
-      }
-      const dx = e.clientX - s.dragStartPoint;
-      s.distanceDragged = Math.abs(dx);
-      s.x = s.dragStartX + dx;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture isn't active
+    }
 
-      const deltaX = e.clientX - s.lastPoint;
-      const t = e.timeStamp;
-      const dt = Math.max((t - s.lastTime) / 1000, 0.001);
-      s.velocity = deltaX / dt;
-
-      s.lastPoint = e.clientX;
-      s.lastTime = t;
+    if (containerRef.current) {
+      containerRef.current.dataset.dragging = "true";
     }
   };
 
-  const onPointerUp = (e: React.PointerEvent) => {
-    if (!draggable) return;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = state.current;
+    if (!s.isDragging) return;
+
+    const now = performance.now();
+    const dtMs = Math.max(now - s.lastMoveTime, 4);
+    const dx = e.clientX - s.lastX;
+
+    s.lastX = e.clientX;
+    s.lastMoveTime = now;
+
+    // Instantaneous velocity in px/sec (clamped for stability)
+    const instantVx = (dx / dtMs) * 1000;
+    const clampedVx = Math.max(-2400, Math.min(2400, instantVx));
+    s.velocity = s.velocity * 0.4 + clampedVx * 0.6;
+
+    // Apply movement immediately for 1:1 pointer response
+    applyTransform(s.offset + dx);
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = state.current;
+    if (!s.isDragging) return;
+
     s.isDragging = false;
-    (e.target as Element).releasePointerCapture(e.pointerId);
-    if (!hideCursor && containerRef.current) containerRef.current.style.cursor = "grab";
-
-    if (s.distanceDragged < 6) {
-      s.velocity = s.baseVelocity;
+    if (containerRef.current) {
+      containerRef.current.dataset.dragging = "false";
     }
-  };
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!draggable) return;
-    const s = state.current;
-    const nudge = 240;
-    if (e.key === "ArrowLeft") {
-      s.velocity = -nudge * 3;
-      e.preventDefault();
-    } else if (e.key === "ArrowRight") {
-      s.velocity = nudge * 3;
-      e.preventDefault();
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors
     }
-  };
-
-  const captureClick = (e: React.MouseEvent) => {
-    if (state.current.distanceDragged > 6) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-  };
-
-  const onMouseEnter = () => {
-    if (pauseOnHover) state.current.isHovered = true;
-  };
-
-  const onMouseLeave = () => {
-    if (pauseOnHover) state.current.isHovered = false;
   };
 
   return (
     <div
       ref={containerRef}
+      data-dragging="false"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onMouseEnter={() => {
+        state.current.isHovered = true;
+      }}
+      onMouseLeave={() => {
+        state.current.isHovered = false;
+      }}
       className={cn(
-        "relative isolate overflow-x-clip outline-none",
-        fade && "[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]",
-        hideCursor && "cursor-none",
+        "relative w-full overflow-hidden touch-pan-y cursor-grab data-[dragging=true]:cursor-grabbing",
         className
       )}
-      tabIndex={draggable ? 0 : -1}
-      role="region"
-      aria-roledescription="marquee"
-      aria-label={ariaLabel}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onKeyDown={onKeyDown}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onClickCapture={captureClick}
-      style={{
-        cursor: hideCursor ? "none" : draggable ? "grab" : undefined,
-        touchAction: "pan-y",
-      }}
+      style={
+        fade
+          ? {
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
+            }
+          : undefined
+      }
     >
       <div
         ref={trackRef}
-        className="flex w-max items-stretch h-full will-change-transform"
-        style={{ gap }}
+        className="flex w-max will-change-transform"
+        style={{ gap: `${itemGap}px`, transform: "translate3d(0px, 0, 0)" }}
       >
-        <div ref={setRef} className="flex shrink-0 items-stretch h-full" style={{ gap }}>
+        <div ref={firstSetRef} className="flex shrink-0" style={{ gap: `${itemGap}px` }}>
           {children}
         </div>
-        {Array.from({ length: Math.max(0, repeats - 1) }).map((_, i) => (
-          <div key={i} className="flex shrink-0 items-stretch h-full" style={{ gap }} aria-hidden="true">
-            {children}
-          </div>
-        ))}
+        <div className="flex shrink-0" style={{ gap: `${itemGap}px` }} aria-hidden="true">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -4,6 +4,8 @@ import { Services } from "@/src/components/services/Services";
 import { OutsourcingServices } from "@/src/components/services/OutsourcingServices";
 import { ALSO_SERVICES } from "@/src/data/services";
 import Link from "next/link";
+import ServicesShowcaseSection from "@/src/components/services/FeaturedServicesSection";
+import LegacyAndApproachSection from "@/src/components/services/LegacyAndApproachSection";
 
 export const metadata = {
   title: "Security Services | Industrial, Mining, Escort, Institutional, Event Security",
@@ -21,9 +23,12 @@ export default function ServicesPage() {
       />
 
       <main className="flex-1">
-        <Services />
+        {/* <Services /> */}
+        <ServicesShowcaseSection/>
 
         <OutsourcingServices />
+
+        <LegacyAndApproachSection/>
 
         <section
           className="bg-white py-[var(--section-y)]"

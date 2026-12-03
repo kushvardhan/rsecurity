@@ -11,17 +11,16 @@ export const CLIENTS_HEADING = {
 };
 
 export const CLIENTS: ClientData[] = [
-  { name: "Central Coalfields Limited", slug: "ccl", placeholder: false, logoUrl: "/clients/ccl.svg" },
-  { name: "G4S", slug: "g4s", placeholder: false, logoUrl: "/clients/g4s.svg" },
-  { name: "Himatsingka", slug: "himatsingka", placeholder: false, logoUrl: "/clients/himatsingka.svg" },
-  { name: "ICFAI", slug: "icfai", placeholder: false, logoUrl: "/clients/icfai.svg" },
-  { name: "IIT Bhubaneswar", slug: "iitbbs", placeholder: false, logoUrl: "/clients/iitbbs.svg" },
-  { name: "Jindal Steel & Power", slug: "jindalsteelpower", placeholder: false, logoUrl: "/clients/jindalsteelpower.svg" },
-  { name: "JSW", slug: "jsw", placeholder: false, logoUrl: "/clients/jsw.svg" },
-  { name: "NIFT", slug: "nift", placeholder: false, logoUrl: "/clients/nift.svg" },
-  { name: "OPGC", slug: "opgc", placeholder: false, logoUrl: "/clients/opgc.svg" },
-  { name: "SAIL", slug: "sail", placeholder: false, logoUrl: "/clients/sail.svg" },
-  { name: "Tata Steel", slug: "tatasteel", placeholder: false, logoUrl: "/clients/tatasteel.svg" },
-  { name: "Thriveni", slug: "thriveni", placeholder: false, logoUrl: "/clients/thriveni.svg" },
-
-  ];
+  { name: "Central Coalfields Limited", slug: "ccl", placeholder: false, logoUrl: "/clients/ccl.png" },
+  { name: "G4S", slug: "g4s", placeholder: false, logoUrl: "/clients/Gas.png" },
+  { name: "Himatsingka", slug: "himatsingka", placeholder: false, logoUrl: "/clients/himatsingka.png" },
+  { name: "ICFAI", slug: "icfai", placeholder: false, logoUrl: "/clients/icfai.png" },
+  { name: "IIT Bhubaneswar", slug: "iitbbs", placeholder: false, logoUrl: "/clients/IIT-bhubaneswar.png" },
+  { name: "Jindal Steel & Power", slug: "jindalsteelpower", placeholder: false, logoUrl: "/clients/jindal-steel.png" },
+  { name: "JSW", slug: "jsw", placeholder: false, logoUrl: "/clients/jsw.png" },
+  { name: "NIFT", slug: "nift", placeholder: false, logoUrl: "/clients/nift.png" },
+  { name: "OPGC", slug: "opgc", placeholder: false, logoUrl: "/clients/opgc.png" },
+  { name: "SAIL", slug: "sail", placeholder: false, logoUrl: "/clients/sail.png" },
+  { name: "Tata Steel", slug: "tatasteel", placeholder: false, logoUrl: "/clients/tata-steel.png" },
+  { name: "Thriveni", slug: "thriveni", placeholder: false, logoUrl: "/clients/Thriveni.png" },
+];
