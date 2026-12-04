@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from "react";
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useScroll,
@@ -74,51 +73,33 @@ export default function ServicesShowcaseSection({
   return (
     <section
       aria-labelledby="services-showcase-title"
-      className="relative w-full bg-white py-12 sm:py-16 lg:py-20 text-[#1D0B10]"
+      className="relative w-full bg-white py-12 sm:py-16 lg:py-20 text-[#240910]"
     >
-      {/* Subtle ambient maroon radial wash for mobile glassmorphism refraction */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden"
-      >
-        <div className="absolute top-24 -left-20 h-72 w-72 rounded-full bg-[#6B1226]/10 blur-3xl" />
-        <div className="absolute top-1/2 -right-20 h-80 w-80 rounded-full bg-[#4A0B18]/12 blur-3xl" />
-        <div className="absolute bottom-20 left-1/4 h-72 w-72 rounded-full bg-[#8A1C33]/10 blur-3xl" />
-      </div>
-
-      {/* Compact, High-Craft Section Header */}
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 mb-8 sm:mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
-          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-[#5A0E1E]/15 pb-5"
-        >
+      {/* Section Header */}
+      <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 mb-8 sm:mb-11">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-[#5A0E1E]/15 pb-5">
           <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.26em] text-[#7A162B]">
-              <span className="h-1.5 w-5 rounded-full bg-[#7A162B]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A162B]">
               Service Divisions
-            </span>
+            </p>
             <h2
               id="services-showcase-title"
-              className="mt-1.5 font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#25070E]"
+              className="mt-1.5 font-serif text-2xl sm:text-3xl lg:text-[38px] font-normal tracking-tight text-[#240910]"
             >
               Our Core Services
             </h2>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#5E474C] max-w-md">
-            Engineered for institutional compliance, operational continuity, and
-            accredited workforce readiness.
+          <p className="text-xs sm:text-sm text-[#5C464B] max-w-sm sm:text-right leading-relaxed">
+            Disciplined guarding, managed workforce, and accredited skill training.
           </p>
-        </motion.div>
+        </div>
       </div>
 
       {/* =========================================================
-          DESKTOP VIEW (lg+): Full-Width Kinetic Alternating Bands
+          DESKTOP VIEW (lg+): Minimal White & Maroon Bands
          ========================================================= */}
-      <div className="hidden lg:block mx-auto w-full max-w-[1440px] px-10 space-y-6">
+      <div className="hidden lg:block mx-auto w-full max-w-[1320px] px-24 space-y-6">
         {services.map((service, index) => (
           <DesktopServiceBand
             key={service.slug}
@@ -130,9 +111,9 @@ export default function ServicesShowcaseSection({
       </div>
 
       {/* =========================================================
-          SMALL SCREEN VIEW (< lg): Smooth Sticky Glass Card Stack
+          SMALL SCREEN VIEW (< lg): Sticky Glass Card Stack
          ========================================================= */}
-      <div className="lg:hidden mx-auto w-full px-4 sm:px-6">
+      <div className="lg:hidden mx-auto w-full px-5 sm:px-8">
         <div className="relative space-y-6 pb-6">
           {services.map((service, index) => (
             <MobileStickyGlassCard
@@ -162,22 +143,21 @@ function DesktopServiceBand({
   index: number;
   onNavigate?: (slug: string) => void;
 }) {
-  const [tab, setTab] = useState<"overview" | "scope">("overview");
+  const [expanded, setExpanded] = useState(false);
   const isImageLeft = index % 2 === 0;
-  const isMaroonCard = index % 2 === 0;
+  const isMaroonBand = index % 2 === 0;
 
-  // Smooth magnetic cursor tracking for the image frame
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
+  const smoothX = useSpring(mouseX, { stiffness: 140, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 140, damping: 24 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = (e.clientX - rect.left) / rect.width - 0.5;
     const normY = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(normX * -14);
-    mouseY.set(normY * -14);
+    mouseX.set(normX * -10);
+    mouseY.set(normY * -10);
   };
 
   const handleMouseLeave = () => {
@@ -187,196 +167,122 @@ function DesktopServiceBand({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 32 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.7, ease: SMOOTH_EASE }}
-      className={`group relative grid grid-cols-12 min-h-[430px] rounded-2xl overflow-hidden border transition-all duration-500 ${
-        isMaroonCard
-          ? "bg-[#4A0B18] text-white border-[#4A0B18] shadow-[0_24px_50px_-24px_rgba(74,11,24,0.55)]"
-          : "bg-[#FAF6F7] text-[#1D0B10] border-[#5A0E1E]/18 shadow-[0_20px_45px_-25px_rgba(37,7,14,0.2)]"
+      transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+      className={`group grid grid-cols-12 items-stretch min-h-[380px] rounded-xl overflow-hidden border ${
+        isMaroonBand
+          ? "bg-[#4A0B18] text-white border-[#4A0B18]"
+          : "bg-white text-[#240910] border-[#5A0E1E]/20"
       }`}
     >
-      {/* Media Half with Curtain Reveal & Interactive Pan */}
+      {/* Image Side */}
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className={`relative col-span-6 overflow-hidden bg-[#22040A] ${
+        className={`relative col-span-6 overflow-hidden bg-[#26050C] ${
           isImageLeft ? "order-1" : "order-2"
         }`}
       >
-        <motion.div
-          initial={{ clipPath: "inset(0 100% 0 0)" }}
-          whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.85, ease: SMOOTH_EASE }}
-          className="h-full w-full"
-        >
-          <motion.img
-            src={service.image}
-            alt={service.title}
-            loading={index === 0 ? "eager" : "lazy"}
-            style={{
-              x: smoothX,
-              y: smoothY,
-              objectPosition: service.focal || "center center",
-            }}
-            className="h-full w-full scale-[1.06] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.11]"
-          />
-        </motion.div>
-
-        {/* Architectural Corner Frame Lines */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-4 border border-white/25 transition-all duration-500 group-hover:inset-5 group-hover:border-white/50"
+        <motion.img
+          src={service.image}
+          alt={service.title}
+          loading={index === 0 ? "eager" : "lazy"}
+          style={{
+            x: smoothX,
+            y: smoothY,
+            objectPosition: service.focal || "center center",
+          }}
+          className="h-full w-full scale-[1.05] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.09] will-change-transform"
         />
-
-        {/* Floating Tag */}
-        <div className="absolute bottom-6 left-6 flex items-center gap-2.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold tracking-[0.2em] text-[#4A0B18] backdrop-blur-md shadow-md">
-          <span>{service.tag}</span>
-          <span className="h-1 w-1 rounded-full bg-[#8A1C33]" />
-          <span className="uppercase text-[10px] tracking-[0.22em]">
-            {service.slug}
-          </span>
-        </div>
       </div>
 
-      {/* Editorial Content Half */}
+      {/* Editorial Content Side */}
       <div
-        className={`relative col-span-6 flex flex-col justify-between p-11 xl:p-14 ${
+        className={`col-span-6 flex flex-col justify-between p-10 xl:p-12 ${
           isImageLeft ? "order-2" : "order-1"
         }`}
       >
-        {/* Oversized Editorial Watermark */}
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none select-none font-serif font-bold text-[7.5rem] leading-none absolute top-6 right-8 transition-transform duration-500 group-hover:-translate-y-1 ${
-            isMaroonCard ? "text-white/[0.06]" : "text-[#5A0E1E]/[0.06]"
-          }`}
-        >
-          {service.tag}
-        </span>
+        <div>
+          <span
+            className={`block font-serif text-sm tracking-wide ${
+              isMaroonBand ? "text-[#E8C2CA]" : "text-[#7A162B]"
+            }`}
+          >
+            {service.tag}
+          </span>
 
-        <div className="relative z-10">
-          {/* Index + Accent Line */}
-          <div className="flex items-center gap-3">
-            <span
-              className={`text-xs font-bold tracking-[0.24em] uppercase ${
-                isMaroonCard ? "text-[#F4C4CF]" : "text-[#7A162B]"
-              }`}
-            >
-              {service.tag}
-            </span>
-            <span
-              className={`h-[2px] w-10 transition-all duration-300 group-hover:w-16 ${
-                isMaroonCard ? "bg-[#F4C4CF]/75" : "bg-[#7A162B]"
-              }`}
-            />
-          </div>
-
-          {/* Service Title */}
           <h3
-            className={`mt-3 font-serif text-3xl xl:text-[2.25rem] font-semibold tracking-tight leading-[1.15] ${
-              isMaroonCard ? "text-white" : "text-[#25070E]"
+            className={`mt-2 font-serif text-3xl xl:text-[34px] font-normal tracking-tight leading-[1.15] ${
+              isMaroonBand ? "text-white" : "text-[#240910]"
             }`}
           >
             {service.title}
           </h3>
 
-          {/* Interactive Mode Switcher (Overview vs Full Scope) */}
           <div
-            role="tablist"
-            aria-label={`${service.title} details`}
-            className={`mt-6 inline-flex rounded-full p-1 border ${
-              isMaroonCard
-                ? "bg-white/10 border-white/15"
-                : "bg-[#5A0E1E]/[0.06] border-[#5A0E1E]/12"
+            className={`mt-4 h-px w-12 transition-all duration-300 group-hover:w-20 ${
+              isMaroonBand ? "bg-white/25" : "bg-[#7A162B]/30"
             }`}
-          >
-            {(["overview", "scope"] as const).map((mode) => {
-              const active = tab === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTab(mode)}
-                  className={`relative px-4 py-1.5 text-xs font-semibold tracking-wide rounded-full transition-colors cursor-pointer ${
-                    active
-                      ? isMaroonCard
-                        ? "text-[#4A0B18]"
-                        : "text-white"
-                      : isMaroonCard
-                      ? "text-white/80 hover:text-white"
-                      : "text-[#5A0E1E]/75 hover:text-[#25070E]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`pill-${service.slug}`}
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                      className={`absolute inset-0 rounded-full ${
-                        isMaroonCard ? "bg-white" : "bg-[#5A0E1E]"
-                      }`}
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {mode === "overview" ? "Overview" : "Detailed Scope"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          />
 
-          {/* Animated Text Switch */}
-          <div className="mt-5 min-h-[112px]">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={tab}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
-                className={`text-[15px] xl:text-base leading-relaxed ${
-                  isMaroonCard ? "text-white/90" : "text-[#463338]"
-                }`}
-              >
-                {tab === "overview" ? service.short : service.long}
-              </motion.p>
-            </AnimatePresence>
+          {/* Smooth Jitter-Free Scope Expansion */}
+          <div className="mt-5">
+            <p
+              className={`text-[15px] leading-[1.72] ${
+                isMaroonBand ? "text-white/90" : "text-[#473338]"
+              }`}
+            >
+              {service.short}
+            </p>
+
+            <div
+              className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <p
+                  className={`pt-3.5 text-[14.5px] leading-[1.72] transition-opacity duration-300 ${
+                    expanded ? "opacity-100" : "opacity-0"
+                  } ${isMaroonBand ? "text-white/80" : "text-[#5A4449]"}`}
+                >
+                  {service.long}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Action Row */}
+        {/* Footer Controls */}
         <div
-          className={`relative z-10 pt-5 border-t flex items-center justify-between ${
-            isMaroonCard ? "border-white/15" : "border-[#5A0E1E]/12"
+          className={`mt-8 pt-5 border-t flex items-center justify-between gap-4 ${
+            isMaroonBand ? "border-white/15" : "border-[#5A0E1E]/12"
           }`}
         >
-          <span
-            className={`text-xs font-medium tracking-wider uppercase ${
-              isMaroonCard ? "text-white/60" : "text-[#7A5E64]"
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            className={`text-xs font-semibold uppercase tracking-[0.14em] transition-opacity hover:opacity-75 cursor-pointer ${
+              isMaroonBand ? "text-[#F2CFD7]" : "text-[#7A162B]"
             }`}
           >
-            Ranchi Security • Certified Operations
-          </span>
+            {expanded ? "Less Details −" : "More Details +"}
+          </button>
 
           {onNavigate ? (
             <button
               type="button"
               onClick={() => onNavigate(service.slug)}
-              className={`group/btn inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
-                isMaroonCard
-                  ? "bg-white text-[#4A0B18] hover:bg-[#F8E7EB]"
-                  : "bg-[#5A0E1E] text-white hover:bg-[#7A162B]"
+              className={`group/btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                isMaroonBand
+                  ? "bg-white text-[#4A0B18] hover:bg-[#F7EAED]"
+                  : "bg-[#4A0B18] text-white hover:bg-[#661223]"
               }`}
             >
-              <span>Explore Service</span>
+              <span>Explore</span>
               <span className="transition-transform duration-300 group-hover/btn:translate-x-1">
                 →
               </span>
@@ -384,13 +290,13 @@ function DesktopServiceBand({
           ) : (
             <a
               href={`/services/${service.slug}`}
-              className={`group/btn inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
-                isMaroonCard
-                  ? "bg-white text-[#4A0B18] hover:bg-[#F8E7EB]"
-                  : "bg-[#5A0E1E] text-white hover:bg-[#7A162B]"
+              className={`group/btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                isMaroonBand
+                  ? "bg-white text-[#4A0B18] hover:bg-[#F7EAED]"
+                  : "bg-[#4A0B18] text-white hover:bg-[#661223]"
               }`}
             >
-              <span>Explore Service</span>
+              <span>Explore</span>
               <span className="transition-transform duration-300 group-hover/btn:translate-x-1">
                 →
               </span>
@@ -420,17 +326,14 @@ function MobileStickyGlassCard({
   const [expanded, setExpanded] = useState(false);
   const cardWrapperRef = useRef<HTMLDivElement | null>(null);
 
-  // Track scroll progress through this card's wrapper for silky-smooth scale recess
   const { scrollYProgress } = useScroll({
     target: cardWrapperRef,
     offset: ["start start", "end start"],
   });
 
-  // Subtle scale-down as the next card stacks on top (GPU transform only, zero jitter)
   const targetScale = 1 - (total - 1 - index) * 0.032;
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
-  // Staggered sticky top offset so stacked card headers remain visibly layered
   const stickyTopPx = 76 + index * 16;
 
   return (
@@ -479,13 +382,31 @@ function MobileStickyGlassCard({
         {/* Frosted White-Maroon Body */}
         <div className="p-4 sm:p-5 bg-gradient-to-b from-white/95 to-[#FDF7F8]/95">
           <p className="text-xs sm:text-sm leading-relaxed text-[#382429]">
-            {expanded ? service.long : service.short}
+            {service.short}
           </p>
+
+          {/* Smooth Jitter-Free Expansion */}
+          <div
+            className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <p
+                className={`pt-2.5 text-xs sm:text-sm leading-relaxed transition-opacity duration-300 ${
+                  expanded ? "opacity-100" : "opacity-0"
+                } text-[#4E373C]`}
+              >
+                {service.long}
+              </p>
+            </div>
+          </div>
 
           <div className="mt-4 pt-3.5 border-t border-[#5A0E1E]/12 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6B1226] active:scale-95 transition-transform cursor-pointer"
             >
               <span>{expanded ? "Less Info" : "Read Full Scope"}</span>

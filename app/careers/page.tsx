@@ -1,4 +1,5 @@
-import { CareersClient } from "@/src/components/careers/CareersClient";
+import { PageHeader } from "@/src/components/ui/PageHeader";
+import CareersClient from "@/src/components/careers/CareersClient";
 
 export const metadata = {
   title: "Careers | Ranchi Security",
@@ -6,5 +7,14 @@ export const metadata = {
 };
 
 export default function CareersPage() {
-  return <CareersClient />;
+  return (
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Careers" }]}
+        title="Careers"
+        subtitle="Explore career opportunities with Ranchi Security."
+      />
+      <CareersClient />
+    </>
+  );
 }
