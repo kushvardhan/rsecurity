@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;700&display=swap");
 @import "tailwindcss";
 
 /* ── Hero responsive layout ───────────────────────────────────────────
@@ -132,6 +132,8 @@
   --font-devanagari-sans: "Noto Sans Devanagari", system-ui, sans-serif;
   --font-display: var(--font-display-serif);
   --font-sans: var(--font-sans-grotesk);
+  --font-careers-sans: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-careers-display: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
 
   /* ── Radii: sharp, classic ────────────────────────────── */
   --radius-sharp: 2px;
