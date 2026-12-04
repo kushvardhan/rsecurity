@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import * as icons from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
@@ -8,94 +8,11 @@ import { CLIENTS, CLIENTS_HEADING, ClientData } from "@/src/data/clients";
 import { DragMarquee } from "@/src/components/ui/DragMarquee";
 import { cn } from "@/src/lib/cn";
 
-/**
- * Builds an ordered list of length `targetCount` from `source` such that:
- * 1) Adjacent items in the same row are never identical (even on ultra-wide screens).
- * 2) Items at the same index never collide with `avoidAtIndex` (the other row).
- */
-function buildNonCollidingRow(
-  source: ClientData[],
-  targetCount: number,
-  avoidAtIndex?: ClientData[]
-): ClientData[] {
-  if (source.length === 0) return [];
-  if (source.length === 1) return Array.from({ length: targetCount }, () => source[0]);
-
-  const result: ClientData[] = [];
-  let cursor = 0;
-
-  for (let i = 0; i < targetCount; i++) {
-    const prevItem = i > 0 ? result[i - 1] : undefined;
-    const forbiddenVertical = avoidAtIndex ? avoidAtIndex[i % avoidAtIndex.length] : undefined;
-
-    let picked: ClientData | null = null;
-    for (let attempt = 0; attempt < source.length; attempt++) {
-      const candidate = source[(cursor + attempt) % source.length];
-      const sameAsPrev = prevItem && candidate.slug === prevItem.slug;
-      const sameVertical = forbiddenVertical && candidate.slug === forbiddenVertical.slug;
-
-      if (!sameAsPrev && !sameVertical) {
-        picked = candidate;
-        cursor = (cursor + attempt + 1) % source.length;
-        break;
-      }
-    }
-
-    // Fallback if all candidates match vertical constraint (e.g., very small client list)
-    if (!picked) {
-      for (let attempt = 0; attempt < source.length; attempt++) {
-        const candidate = source[(cursor + attempt) % source.length];
-        if (!prevItem || candidate.slug !== prevItem.slug) {
-          picked = candidate;
-          cursor = (cursor + attempt + 1) % source.length;
-          break;
-        }
-      }
-    }
-
-    result.push(picked || source[i % source.length]);
-  }
-
-  // Ensure wrap-around boundary (last vs first) doesn't repeat either
-  if (result.length > 1 && result[0].slug === result[result.length - 1].slug) {
-    const swapIdx = result.length - 2;
-    if (swapIdx >= 0 && result[swapIdx].slug !== result[0].slug) {
-      const temp = result[result.length - 1];
-      result[result.length - 1] = result[swapIdx];
-      result[swapIdx] = temp;
-    }
-  }
-
-  return result;
-}
+const mid = Math.ceil(CLIENTS.length / 2);
+const ROW_1 = CLIENTS.slice(0, mid);
+const ROW_2 = CLIENTS.slice(mid);
 
 export function Clients() {
-  // Enough items so even a 4K/5K screen has a wide unique cycle before looping
-  const [minItemsPerSet, setMinItemsPerSet] = useState<number>(
-    Math.max(CLIENTS.length, 14)
-  );
-
-  useEffect(() => {
-    const computeItemCount = () => {
-      const vw = window.innerWidth;
-      const estimatedTileWidth = vw < 640 ? 124 : vw < 768 ? 180 : vw < 1024 ? 220 : 250;
-      // Cover at least 2.2x viewport width with unique items before looping
-      const neededForWidth = Math.ceil((vw * 2.2) / estimatedTileWidth);
-      setMinItemsPerSet(Math.max(CLIENTS.length, neededForWidth, 12));
-    };
-
-    computeItemCount();
-    window.addEventListener("resize", computeItemCount, { passive: true });
-    return () => window.removeEventListener("resize", computeItemCount);
-  }, []);
-
-  const { row1, row2 } = useMemo(() => {
-    const base1 = buildNonCollidingRow(CLIENTS, minItemsPerSet);
-    const reversedSource = [...CLIENTS].reverse();
-    const base2 = buildNonCollidingRow(reversedSource, minItemsPerSet, base1);
-    return { row1: base1, row2: base2 };
-  }, [minItemsPerSet]);
-
   return (
     <section
       id="clients"
@@ -141,7 +58,7 @@ export function Clients() {
         {/* Row 1 */}
         <div className="w-full bg-white relative">
           <DragMarquee speed={36} direction="left" className="w-full">
-            {row1.map((client, i) => (
+            {ROW_1.map((client, i) => (
               <ClientTile key={`row1-${client.slug}-${i}`} client={client} />
             ))}
           </DragMarquee>
@@ -149,8 +66,8 @@ export function Clients() {
 
         {/* Row 2 */}
         <div className="w-full bg-white relative">
-          <DragMarquee speed={30} direction="right" className="w-full">
-            {row2.map((client, i) => (
+          <DragMarquee speed={36} direction="right" className="w-full">
+            {ROW_2.map((client, i) => (
               <ClientTile key={`row2-${client.slug}-${i}`} client={client} />
             ))}
           </DragMarquee>

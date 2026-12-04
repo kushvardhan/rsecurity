@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/src/lib/cn";
 
 interface DragMarqueeProps {
@@ -22,6 +22,8 @@ export function DragMarquee({
   pauseOnHover = false,
   className,
 }: DragMarqueeProps) {
+  const hasChildren = React.Children.count(children) > 0;
+  const [cloneCount, setCloneCount] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const firstSetRef = useRef<HTMLDivElement>(null);
@@ -51,11 +53,20 @@ export function DragMarquee({
 
   useEffect(() => {
     const firstSet = firstSetRef.current;
-    if (!firstSet) return;
+    const container = containerRef.current;
+    if (!firstSet || !container) return;
 
     const measure = () => {
       const width = firstSet.getBoundingClientRect().width + itemGap;
       if (width > 0) {
+        const requiredClones = Math.max(
+          1,
+          Math.ceil(container.clientWidth / width),
+        );
+        setCloneCount((current) =>
+          current === requiredClones ? current : requiredClones,
+        );
+
         const prevWidth = state.current.setWidth;
         state.current.setWidth = width;
         if (prevWidth === 0) {
@@ -68,6 +79,7 @@ export function DragMarquee({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(firstSet);
+    observer.observe(container);
     return () => observer.disconnect();
   }, [direction, children, itemGap]);
 
@@ -197,9 +209,17 @@ export function DragMarquee({
         <div ref={firstSetRef} className="flex shrink-0" style={{ gap: `${itemGap}px` }}>
           {children}
         </div>
-        <div className="flex shrink-0" style={{ gap: `${itemGap}px` }} aria-hidden="true">
-          {children}
-        </div>
+        {hasChildren &&
+          Array.from({ length: cloneCount }, (_, index) => (
+            <div
+              key={`marquee-clone-${index}`}
+              className="flex shrink-0"
+              style={{ gap: `${itemGap}px` }}
+              aria-hidden="true"
+            >
+              {children}
+            </div>
+          ))}
       </div>
     </div>
   );
