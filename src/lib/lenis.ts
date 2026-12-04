@@ -44,7 +44,7 @@ function isTouchDevice() {
  */
 export function LenisProvider({ children }: { children: ReactNode }) {
   const [stopped, setStopped] = useState(false);
-  const [lockCount, setLockCount] = useState(0);
+  const lockCountRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
   const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafIdRef = useRef<number | null>(null);
@@ -100,7 +100,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
 
     // Safety: start on window focus (in case stop was left active)
     const onFocus = () => {
-      if (lockCount === 0 && lenisRef.current?.isStopped) {
+      if (lockCountRef.current === 0 && lenisRef.current?.isStopped) {
         lenisRef.current.start();
         setStopped(false);
       }
@@ -132,28 +132,22 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       lenisRef.current = null;
       initializedRef.current = false;
     };
-  }, [lockCount, requestResize]);
+  }, [requestResize]);
 
   const stop = useCallback(() => {
-    setLockCount((c) => {
-      const next = c + 1;
-      if (next === 1 && lenisRef.current) {
-        lenisRef.current.stop();
-        setStopped(true);
-      }
-      return next;
-    });
+    lockCountRef.current += 1;
+    if (lockCountRef.current === 1 && lenisRef.current) {
+      lenisRef.current.stop();
+      setStopped(true);
+    }
   }, []);
 
   const start = useCallback(() => {
-    setLockCount((c) => {
-      const next = Math.max(0, c - 1);
-      if (next === 0 && lenisRef.current) {
-        lenisRef.current.start();
-        setStopped(false);
-      }
-      return next;
-    });
+    lockCountRef.current = Math.max(0, lockCountRef.current - 1);
+    if (lockCountRef.current === 0 && lenisRef.current) {
+      lenisRef.current.start();
+      setStopped(false);
+    }
   }, []);
 
   const resize = useCallback(() => {
