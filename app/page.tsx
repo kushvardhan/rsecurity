@@ -7,6 +7,7 @@ import { Events } from "@/src/components/events/Events";
 import { Awards } from "@/src/components/awards/Awards";
 import { Clients } from "@/src/components/Clients";
 import { CTA } from "@/src/components/cta/CTA";
+import { Membership } from "@/src/components/membership/Membership";
 
 export default function HomePage() {
   return (
@@ -19,7 +20,7 @@ export default function HomePage() {
       {/* <Achievements /> */}
       <Events />
       <Awards />
-      {/* <Membership /> */}
+      <Membership />
       {/* <Gallery /> */}
       <Clients />
       <CTA />
