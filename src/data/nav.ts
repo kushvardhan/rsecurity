@@ -12,6 +12,7 @@ export const SECONDARY_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Gallery', href: '/gallery' },
   { label: 'Clients', href: '/clients' },
+  { label: 'Members & Affiliations', href: '/memebers-and-affiliations' },
   { label: 'Careers', href: '/careers' },
 ] as const;
 

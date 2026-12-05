@@ -31,6 +31,7 @@ export function Footer() {
   const COMPANY_LINKS = [
     { label: "About", href: "/about" },
     { label: "Awards", href: "/awards" },
+    { label: "Members & Affiliations", href: "/memebers-and-affiliations" },
     { label: "Gallery", href: "/gallery" },
     { label: "Events", href: "/events" },
     { label: "Careers", href: "/careers" },
