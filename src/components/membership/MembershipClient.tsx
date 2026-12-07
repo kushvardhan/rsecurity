@@ -25,8 +25,8 @@ export interface MembershipData {
 }
 
 interface MembershipClientProps {
-  memberships: MembershipData[];
-  logos?: MembershipLogoData[];
+  memberships: readonly MembershipData[];
+  logos?: readonly MembershipLogoData[];
   variant?: "default" | "editorial";
 }
 
@@ -37,7 +37,7 @@ function LocalLightbox({
   onNavigate,
   reducedMotion,
 }: {
-  items: MembershipData[];
+  items: readonly MembershipData[];
   index: number | null;
   onClose: () => void;
   onNavigate: (dir: number) => void;
