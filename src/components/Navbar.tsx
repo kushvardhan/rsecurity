@@ -47,6 +47,7 @@ const MOBILE_PRIMARY = [
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Awards", href: "/awards" },
+  { label: "Members & Affiliations", href: "/memebers-and-affiliations" },
   { label: "Clients", href: "/clients" },
   { label: "Contact", href: "/contact" },
 ];

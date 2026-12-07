@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import {
   NOT_SPECIFIED,
   OPENINGS,
@@ -148,6 +154,7 @@ export default function CareersClient() {
   const lenis = useLenis();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOpeningId, setSelectedOpeningId] = useState(OPENINGS[0].id);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -168,13 +175,24 @@ export default function CareersClient() {
   const applicationCloseButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousApplicationFocusRef = useRef<HTMLElement | null>(null);
   const previousPageScrollRef = useRef<number | null>(null);
+  const openingsRailRef = useRef<HTMLDivElement | null>(null);
+  const openingsPinRef = useRef<HTMLElement | null>(null);
+  const openingsListViewportRef = useRef<HTMLDivElement | null>(null);
+  const openingsListContentRef = useRef<HTMLDivElement | null>(null);
+  const openingsTravelRef = useRef(0);
+  const mobileDetailBackButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileSelectedRowRef = useRef<HTMLButtonElement | null>(null);
+  const mobileFocusTargetRef = useRef<"details" | "results" | null>(null);
   const lenisRef = useRef(lenis);
   const isSubmittingRef = useRef(isSubmitting);
   const fieldRefs = useRef<
     Partial<Record<CareerApplicationField, HTMLElement>>
   >({});
-  lenisRef.current = lenis;
-  isSubmittingRef.current = isSubmitting;
+
+  useLayoutEffect(() => {
+    lenisRef.current = lenis;
+    isSubmittingRef.current = isSubmitting;
+  }, [isSubmitting, lenis]);
 
   const [form, setForm] = useState<FormValues>({
     roleId: OPENINGS[0].id,
@@ -288,6 +306,107 @@ export default function CareersClient() {
     };
   }, [applicationDialogPresent]);
 
+  useLayoutEffect(() => {
+    const rail = openingsRailRef.current;
+    const pinnedSection = openingsPinRef.current;
+    const listViewport = openingsListViewportRef.current;
+    const listContent = openingsListContentRef.current;
+    if (!rail || !pinnedSection || !listViewport || !listContent) return;
+
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    let measureFrame = 0;
+    let disposed = false;
+
+    const updateListPosition = () => {
+      if (!desktopQuery.matches) return;
+
+      const navHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--nav-h",
+          ),
+        ) || 0;
+      const railTop = rail.getBoundingClientRect().top + window.scrollY;
+      const scrollStart = railTop - navHeight;
+      const travel = openingsTravelRef.current;
+      const progress =
+        travel > 0
+          ? Math.max(0, Math.min(1, (window.scrollY - scrollStart) / travel))
+          : 0;
+
+      listContent.style.transform =
+        travel > 0
+          ? `translate3d(0, ${(-travel * progress).toFixed(2)}px, 0)`
+          : "";
+    };
+
+    const measureLayout = () => {
+      measureFrame = 0;
+      if (disposed) return;
+
+      if (!desktopQuery.matches) {
+        rail.style.height = "";
+        pinnedSection.style.height = "";
+        listContent.style.transform = "";
+        openingsTravelRef.current = 0;
+        return;
+      }
+
+      const navHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--nav-h",
+          ),
+        ) || 0;
+      const pinnedHeight = Math.max(
+        1,
+        Math.min(
+          window.innerHeight * 0.9,
+          window.innerHeight - navHeight,
+        ),
+      );
+      pinnedSection.style.height = `${pinnedHeight}px`;
+
+      const travel = Math.max(
+        0,
+        listContent.scrollHeight - listViewport.clientHeight,
+      );
+      openingsTravelRef.current = travel;
+
+      // The sticky viewport plus list travel is the pin's full scroll runway.
+      rail.style.height = `${pinnedHeight + travel}px`;
+      updateListPosition();
+    };
+
+    const scheduleMeasure = () => {
+      if (disposed || measureFrame) return;
+      measureFrame = requestAnimationFrame(measureLayout);
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleMeasure);
+    resizeObserver.observe(listViewport);
+    resizeObserver.observe(listContent);
+
+    window.addEventListener("scroll", updateListPosition, { passive: true });
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
+    desktopQuery.addEventListener("change", scheduleMeasure);
+    document.fonts.ready.then(scheduleMeasure);
+    measureLayout();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(measureFrame);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", updateListPosition);
+      window.removeEventListener("resize", scheduleMeasure);
+      desktopQuery.removeEventListener("change", scheduleMeasure);
+      rail.style.height = "";
+      pinnedSection.style.height = "";
+      listContent.style.transform = "";
+      openingsTravelRef.current = 0;
+    };
+  }, []);
+
   const filteredOpenings = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return OPENINGS.filter(
@@ -302,6 +421,25 @@ export default function CareersClient() {
     filteredOpenings.find((opening) => opening.id === selectedOpeningId) ??
     filteredOpenings[0] ??
     null;
+
+  const handleOpeningSelect = (openingId: string) => {
+    setSelectedOpeningId(openingId);
+    const showMobileDetails = window.matchMedia(
+      "(max-width: 1023px)",
+    ).matches;
+    if (showMobileDetails) mobileFocusTargetRef.current = "details";
+    setMobileDetailOpen(showMobileDetails);
+  };
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const closeMobileDetail = () => {
+      if (desktopQuery.matches) setMobileDetailOpen(false);
+    };
+
+    desktopQuery.addEventListener("change", closeMobileDetail);
+    return () => desktopQuery.removeEventListener("change", closeMobileDetail);
+  }, []);
 
   const handleHeroSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -523,7 +661,7 @@ export default function CareersClient() {
 
   return (
     <div className="min-h-screen bg-white font-careers-sans text-[#292526] selection:bg-[#7A1C1C] selection:text-white">
-      <section
+      {/* <section
         id="overview"
         data-tone="light"
         aria-labelledby="careers-intro-heading"
@@ -550,7 +688,7 @@ export default function CareersClient() {
 
             <form
               onSubmit={handleHeroSearch}
-              className="mt-5 flex min-h-11 w-full max-w-[620px] border border-[#D1CCCA] focus-within:border-[#7A1C1C] focus-within:ring-2 focus-within:ring-[#7A1C1C]/15 sm:mt-6"
+              className="mt-5 hidden min-h-11 w-full max-w-[620px] border border-[#D1CCCA] focus-within:border-[#7A1C1C] focus-within:ring-2 focus-within:ring-[#7A1C1C]/15 sm:mt-6 lg:flex"
             >
               <label htmlFor="careers-hero-search" className="sr-only">
                 Search by job title or qualification
@@ -588,15 +726,27 @@ export default function CareersClient() {
             </figcaption>
           </figure>
         </div>
-      </section>
+      </section> */}
 
-      <div id="openings" className="bg-white">
+      <div id="openings" ref={openingsRailRef} className="bg-white">
         <section
           id="current-openings"
-          aria-labelledby="openings-heading"
-          className="mx-auto max-w-[1240px] scroll-mt-[calc(var(--nav-h)+1rem)] px-[clamp(20px,5vw,64px)] py-12 sm:py-16 lg:py-20"
+          ref={openingsPinRef}
+          aria-labelledby={
+            mobileDetailOpen ? undefined : "openings-heading"
+          }
+          aria-label={
+            mobileDetailOpen && selectedOpening
+              ? `${selectedOpening.title} details`
+              : undefined
+          }
+          className="mx-auto max-w-[1400px] scroll-mt-[calc(var(--nav-h)+1rem)] px-[clamp(20px,5vw,64px)] py-8 sm:py-6 lg:sticky lg:top-[var(--nav-h)] lg:flex lg:min-h-[min(90vh,calc(100dvh-var(--nav-h)))] lg:flex-col lg:py-[clamp(16px,2vh,32px)]"
         >
-          <div className="mb-8 border-b border-[#D8D2D0] pb-6 sm:mb-10">
+          <div
+            className={`mb-5 border-b border-[#D8D2D0] pb-4 sm:mb-7 lg:mb-5 lg:shrink-0 ${
+              mobileDetailOpen ? "hidden lg:block" : ""
+            }`}
+          >
             <h2
               id="openings-heading"
               className="font-careers-display text-4xl leading-tight tracking-[-0.025em] text-[#252323] sm:text-5xl"
@@ -609,104 +759,247 @@ export default function CareersClient() {
             </p>
           </div>
 
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(280px,0.82fr)_minmax(0,1.35fr)] lg:gap-12">
-            <div
-              role="region"
-              aria-label="Available positions. Scroll to browse all openings."
-              tabIndex={0}
-              data-lenis-prevent
-              className="border-y border-[#D8D2D0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C] lg:max-h-[min(72vh,720px)] lg:overflow-y-auto"
+          <div className="lg:hidden">
+            <AnimatePresence
+              mode="wait"
+              initial={false}
             >
-              {filteredOpenings.length > 0 ? (
-                filteredOpenings.map((opening) => {
-                  const isSelected = selectedOpening?.id === opening.id;
-                  const employer =
-                    opening.employer === NOT_SPECIFIED
-                      ? "Employer not specified"
-                      : opening.employer;
-                  const vacancies =
-                    opening.vacancies === NOT_SPECIFIED
-                      ? "Vacancies not specified"
-                      : `${opening.vacancies} vacancies`;
-
-                  return (
-                    <div
-                      key={opening.id}
-                      className="border-b border-[#E8E4E2] last:border-b-0"
+              {!mobileDetailOpen ? (
+                <motion.div
+                  key="opening-results"
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, y: 6 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: -4 }
+                  }
+                  transition={{
+                    duration: prefersReducedMotion ? 0.01 : 0.18,
+                    ease: "easeOut",
+                  }}
+                  onAnimationComplete={() => {
+                    if (mobileFocusTargetRef.current === "results") {
+                      mobileFocusTargetRef.current = null;
+                      mobileSelectedRowRef.current?.focus({
+                        preventScroll: true,
+                      });
+                    }
+                  }}
+                >
+                  <form
+                    onSubmit={handleHeroSearch}
+                    className="mb-5 flex min-h-11 w-full border-b border-[#CFC9C7] focus-within:border-[#7A1C1C] sm:mb-6"
+                  >
+                    <label htmlFor="careers-openings-search" className="sr-only">
+                      Search openings by job title or qualification
+                    </label>
+                    <input
+                      id="careers-openings-search"
+                      type="search"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      placeholder="Search openings"
+                      className="min-w-0 flex-1 bg-white px-2 text-base text-[#252323] placeholder:text-[#77716F] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 px-3 text-sm font-semibold text-[#7A1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7A1C1C]"
                     >
-                      <button
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSelectedOpeningId(opening.id)}
-                        className={`block min-h-[72px] w-full border-l-2 px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7A1C1C] ${
-                          isSelected
-                            ? "border-l-[#7A1C1C] bg-[#7A1C1C]/5 text-[#7A1C1C]"
-                            : "border-l-transparent text-[#292526] hover:bg-[#7A1C1C]/[0.03]"
-                        }`}
+                      Search
+                    </button>
+                  </form>
+
+                  <div
+                    role="region"
+                    aria-label="Available positions"
+                    className="border-t border-[#E8E4E2]"
+                  >
+                    {filteredOpenings.length > 0 ? (
+                      filteredOpenings.map((opening) => {
+                        const isSelected =
+                          selectedOpening?.id === opening.id;
+                        const employer =
+                          opening.employer === NOT_SPECIFIED
+                            ? "Employer not specified"
+                            : opening.employer;
+                        const vacancies =
+                          opening.vacancies === NOT_SPECIFIED
+                            ? "Vacancies not specified"
+                            : `${opening.vacancies} vacancies`;
+
+                        return (
+                          <button
+                            key={opening.id}
+                            ref={
+                              isSelected ? mobileSelectedRowRef : undefined
+                            }
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => handleOpeningSelect(opening.id)}
+                            className={`block min-h-16 w-full border-b border-[#E8E4E2] border-l-2 px-3 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7A1C1C] ${
+                              isSelected
+                                ? "border-l-[#7A1C1C] bg-[#7A1C1C]/[0.04]"
+                                : "border-l-transparent hover:bg-[#7A1C1C]/[0.025]"
+                            }`}
+                          >
+                            <span
+                              className={`block text-sm font-semibold leading-5 ${
+                                isSelected
+                                  ? "text-[#7A1C1C]"
+                                  : "text-[#292526]"
+                              }`}
+                            >
+                              {opening.title}
+                            </span>
+                            <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs leading-5 text-[#706A68]">
+                              <span>{employer}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{vacancies}</span>
+                            </span>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div className="border-b border-[#E8E4E2] py-5">
+                        <p className="text-sm leading-6 text-[#595553]">
+                          No positions match your search.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery("")}
+                          className="mt-2 min-h-10 text-sm font-semibold text-[#7A1C1C] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C]"
+                        >
+                          Clear search
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ) : selectedOpening ? (
+                <motion.section
+                  key={`opening-detail-${selectedOpening.id}`}
+                  aria-labelledby={`opening-heading-mobile-${selectedOpening.id}`}
+                  aria-live="polite"
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, x: 12 }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: -8 }
+                  }
+                  transition={{
+                    duration: prefersReducedMotion ? 0.01 : 0.2,
+                    ease: "easeOut",
+                  }}
+                  onAnimationComplete={() => {
+                    if (mobileFocusTargetRef.current === "details") {
+                      mobileFocusTargetRef.current = null;
+                      mobileDetailBackButtonRef.current?.focus({
+                        preventScroll: true,
+                      });
+                    }
+                  }}
+                >
+                  <button
+                    ref={mobileDetailBackButtonRef}
+                    type="button"
+                    onClick={() => {
+                      mobileFocusTargetRef.current = "results";
+                      setMobileDetailOpen(false);
+                    }}
+                    className="min-h-11 text-sm font-semibold text-[#7A1C1C] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C]"
+                  >
+                    <span aria-hidden="true">←</span> Back to results
+                  </button>
+                  <div className="mt-4 border-t border-[#D8D2D0] pt-5">
+                    <OpeningDetails
+                      opening={selectedOpening}
+                      headingId={`opening-heading-mobile-${selectedOpening.id}`}
+                      onApply={handleOpenForm}
+                    />
+                  </div>
+                </motion.section>
+              ) : null}
+            </AnimatePresence>
+          </div>
+
+          <div className="hidden items-stretch gap-8 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(280px,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-8">
+            <div
+              ref={openingsListViewportRef}
+              role="region"
+              aria-label="Available positions"
+              tabIndex={0}
+              className="careers-openings-viewport min-h-0 border-t border-[#D8D2D0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C] lg:h-full lg:overflow-hidden"
+            >
+              <div ref={openingsListContentRef} className="will-change-transform">
+                {filteredOpenings.length > 0 ? (
+                  filteredOpenings.map((opening) => {
+                    const isSelected = selectedOpening?.id === opening.id;
+                    const employer =
+                      opening.employer === NOT_SPECIFIED
+                        ? "Employer not specified"
+                        : opening.employer;
+                    const vacancies =
+                      opening.vacancies === NOT_SPECIFIED
+                        ? "Vacancies not specified"
+                        : `${opening.vacancies} vacancies`;
+
+                    return (
+                      <div
+                        key={opening.id}
+                        className="border-b border-[#E8E4E2] last:border-b-0"
                       >
-                        <span className="block text-base font-semibold leading-5">
-                          {opening.title}
-                        </span>
-                        <span
-                          className={`mt-1 flex flex-wrap items-center gap-x-2 text-xs font-normal leading-5 sm:text-sm ${
-                            isSelected ? "text-[#7A1C1C]/80" : "text-[#706A68]"
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleOpeningSelect(opening.id)}
+                          className={`block min-h-[72px] w-full border-l-2 px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7A1C1C] ${
+                            isSelected
+                              ? "border-l-[#7A1C1C] bg-[#7A1C1C]/5 text-[#7A1C1C]"
+                              : "border-l-transparent text-[#292526] hover:bg-[#7A1C1C]/[0.03]"
                           }`}
                         >
-                          <span>{employer}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{vacancies}</span>
-                        </span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {isSelected && (
-                          <motion.article
-                            key={opening.id}
-                            id={`opening-details-mobile-${opening.id}`}
-                            aria-live="polite"
-                            aria-labelledby={`opening-heading-mobile-${opening.id}`}
-                            initial={
-                              prefersReducedMotion ? false : { opacity: 0, y: 8 }
-                            }
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={
-                              prefersReducedMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, y: -4 }
-                            }
-                            transition={{
-                              duration: prefersReducedMotion ? 0.01 : 0.2,
-                              ease: "easeOut",
-                            }}
-                            className="ml-4 border-l border-[#7A1C1C]/25 pb-6 pl-4 pr-3 pt-5 lg:hidden"
+                          <span className="block text-base font-semibold leading-5">
+                            {opening.title}
+                          </span>
+                          <span
+                            className={`mt-1 flex flex-wrap items-center gap-x-2 text-xs font-normal leading-5 sm:text-sm ${
+                              isSelected
+                                ? "text-[#7A1C1C]/80"
+                                : "text-[#706A68]"
+                            }`}
                           >
-                            <OpeningDetails
-                              opening={opening}
-                              headingId={`opening-heading-mobile-${opening.id}`}
-                              onApply={handleOpenForm}
-                            />
-                          </motion.article>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="px-4 py-6">
-                  <p className="text-sm leading-6 text-[#595553]">
-                    No positions match your search.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="mt-2 min-h-10 text-sm font-semibold text-[#7A1C1C] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C]"
-                  >
-                    Clear search
-                  </button>
-                </div>
-              )}
+                            <span>{employer}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{vacancies}</span>
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="px-4 py-6">
+                    <p className="text-sm leading-6 text-[#595553]">
+                      No positions match your search.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="mt-2 min-h-10 text-sm font-semibold text-[#7A1C1C] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1C1C]"
+                    >
+                      Clear search
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="hidden min-w-0 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:block lg:self-start">
+            <div className="hidden min-w-0 lg:block lg:h-full">
               <article
                 aria-live="polite"
                 aria-labelledby={
@@ -714,7 +1007,7 @@ export default function CareersClient() {
                     ? `opening-heading-desktop-${selectedOpening.id}`
                     : undefined
                 }
-                className="min-w-0 border-l border-[#E5E0DE] pl-10"
+                className="h-full min-w-0 border-l border-[#E5E0DE] pl-7"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {selectedOpening ? (
@@ -735,6 +1028,7 @@ export default function CareersClient() {
                         duration: prefersReducedMotion ? 0.01 : 0.2,
                         ease: "easeOut",
                       }}
+                      className="min-w-0"
                     >
                       <OpeningDetails
                         opening={selectedOpening}
