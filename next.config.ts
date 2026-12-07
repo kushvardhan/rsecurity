@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
 ],
   },
   experimental: {
+    agentUpgrade: "security",
     agentFeedback: true,
     optimizePackageImports: ["lucide-react", "framer-motion", "motion", "@radix-ui/react-icons"],
   },
