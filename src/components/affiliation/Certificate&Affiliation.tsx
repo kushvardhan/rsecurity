@@ -9,7 +9,6 @@ import {
 } from "@/src/data/AffiliationsIndex";
 import React, { useState } from "react";
 import { AffiliationsIndex } from "./AffiliationsIndex";
-import { StrategicPartnersBand } from "./StrategicPartnersBand";
 import {
   MEMBERSHIP_LOGOS,
   MEMBERSHIPS,
@@ -17,6 +16,8 @@ import {
 } from "@/src/data/membership";
 import { PageHeader } from "../ui/PageHeader";
 import CredentialsShowcase from "./CertificateSpotlight";
+import { MembershipGallery } from "./MembershipGallery";
+import StrategicPartnersBand from "./StrategicPartnersBand";
 
 export default function AwardsAndAffiliationsPage() {
   const [selectedAffiliation, setSelectedAffiliation] =
@@ -29,11 +30,15 @@ export default function AwardsAndAffiliationsPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#241417] selection:bg-[#5C111E] selection:text-white">
+
+
       <PageHeader
-        breadcrumbs={[{ label: "Services" }]}
-        title="Our Achievements and Affiliation"
-        subtitle="Disciplined protection for every sector — backed by certified training and ex-servicemen leadership."
+        breadcrumbs={[{ label: "Members & Affiliations" }]}
+        title="Recognitions & Affiliations"
+        subtitle="A reflection of our industry achievements, professional memberships and commitment to excellence in security and skill development."
       />
+
+
 
       <main id="top">
         {/* Hero */}
@@ -54,7 +59,7 @@ export default function AwardsAndAffiliationsPage() {
           </div>
         </section>
 
-        {/* Showcase Section */}
+        {/* Certificate Showcase */}
         <section
           aria-label="Certificates and Awards Showcase"
           className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-8 sm:pb-16 lg:px-12"
@@ -98,21 +103,27 @@ export default function AwardsAndAffiliationsPage() {
           </div>
         </section>
 
-        {/* Lower Section */}
-        <div id="partners">
+        {/* Static All-Emblem Gallery on Full White */}
+        <div id="memberships">
+          <MembershipGallery logos={MEMBERSHIP_LOGOS} />
+        </div>
+
+        {/* Glassmorphic Strategic Partners Band with Background Image */}
+        {/* <div id="partners">
           <StrategicPartnersBand
             partners={STRATEGIC_PARTNERS}
             selectedPartnerId={selectedPartner?.id ?? null}
+            backgroundImage="/logos/rsshortlogoBGTRANSPARENT.png"
             onSelectPartner={(partner) =>
               setSelectedPartner((prev) =>
                 prev?.id === partner.id ? null : partner
               )
             }
           />
-        </div>
+        </div> */}
       </main>
 
-      <footer className="border-t border-[#5C111E]/12 bg-white py-6 text-xs text-[#6A5559]">
+      {/* <footer className="border-t border-[#5C111E]/12 bg-white py-6 text-xs text-[#6A5559]">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-8 lg:px-12">
           <p>
             Ranchi Security Pvt. Ltd. · Awards, Affiliations &amp; Strategic
@@ -123,7 +134,7 @@ export default function AwardsAndAffiliationsPage() {
             {STRATEGIC_PARTNERS.length} Partners
           </p>
         </div>
-      </footer>
+      </footer> */}
 
       {/* Certificate Modal */}
       {inspectedMembership && (

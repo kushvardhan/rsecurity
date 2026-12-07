@@ -144,13 +144,13 @@ export default function CredentialsShowcase({
         ========================================================== */}
         <div className="order-1 lg:order-2 lg:col-span-8 relative flex flex-col items-center justify-center lg:pl-8 xl:pl-12">
           {/* Desktop-only Low-Opacity Background Logo (hidden on small screens) */}
-          <img
+          {/* <img
             src="/logos/rsshortlogoBGTRANSPARENT.png"
             alt=""
             aria-hidden="true"
             draggable={false}
             className="pointer-events-none hidden lg:block absolute right-4 top-[28%] -translate-y-1/2 w-[390px] h-auto object-contain opacity-[0.14] select-none"
-          />
+          /> */}
 
           {/* Infinite Drag Track */}
           <motion.div
