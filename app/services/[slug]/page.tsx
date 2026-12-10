@@ -13,6 +13,15 @@ import { ManpowerClient } from "@/src/components/ManPowerClient";
 
 const DYNAMIC_SERVICE_SLUGS = ["industrial", "manpower", "training"] as const;
 
+const DYNAMIC_HEADER_SUMMARIES: Record<string, string> = {
+  industrial:
+    "Industrial, Mines, Retail, Hotel, Hospitals, and Township security operations.",
+  manpower:
+    "Recruitment, selection, and compliant manpower supply for commercial and industrial sites.",
+  training:
+    "NSDC, SSSDC, THSC & CAPSI approved training centres across Jharkhand and Chhattisgarh.",
+};
+
 export async function generateStaticParams() {
   const allServices = [...FEATURED_SERVICES, ...ALSO_SERVICES];
   const slugSet = new Set<string>([
@@ -33,8 +42,7 @@ function resolveServiceRecord(slug: string) {
     return {
       slug: "industrial",
       title: "Industrial & Security Services",
-      short:
-        "Industrial, Mines, Retail, Hotel, Hospitals, and Township security operations.",
+      short: DYNAMIC_HEADER_SUMMARIES.industrial,
       long: "Protection of industrial installations, resources, utilities, materials, and classified information, paired with disciplined mine site access control, emergency accountability, and high-speed patrol vehicles.",
       image: "/services/01.png",
     };
@@ -44,8 +52,7 @@ function resolveServiceRecord(slug: string) {
     return {
       slug: "manpower",
       title: "Manpower & Outsourcing",
-      short:
-        "Recruitment, selection, and compliant manpower supply tailored to operational requirements.",
+      short: DYNAMIC_HEADER_SUMMARIES.manpower,
       long: "Structured manpower deployment across commercial, industrial, and institutional operations with verified credentials and reliable shift supervision.",
       image: "/services/02.jpeg",
     };
@@ -55,8 +62,7 @@ function resolveServiceRecord(slug: string) {
     return {
       slug: "training",
       title: "Training & Certification",
-      short:
-        "NSDC, THSC, MEPSC, CAPSI & SMART accredited training centres and skill programs.",
+      short: DYNAMIC_HEADER_SUMMARIES.training,
       long: "Structured training modules across approved centres designed to prepare candidates with practical skills, workplace discipline, and industry-aligned readiness.",
       image: "/services/04.jpeg",
     };
@@ -79,9 +85,10 @@ export async function generateMetadata({
 
   const featured = service as FeaturedService;
   const description =
-    "short" in featured && featured.short
+    DYNAMIC_HEADER_SUMMARIES[slug] ??
+    ("short" in featured && featured.short
       ? featured.short
-      : `${service.title} services by Ranchi Security`;
+      : `${service.title} services by Ranchi Security`);
 
   return {
     title: `${service.title} | Ranchi Security`,
@@ -106,6 +113,10 @@ export default async function ServicePage({
   const heroImage =
     "image" in featured && featured.image ? featured.image : "/services/01.png";
 
+  const headerSubtitle =
+    DYNAMIC_HEADER_SUMMARIES[slug] ??
+    ("short" in featured && featured.short ? featured.short : undefined);
+
   return (
     <>
       <PageHeader
@@ -114,9 +125,7 @@ export default async function ServicePage({
           { label: service.title },
         ]}
         title={service.title}
-        subtitle={
-          "short" in featured && featured.short ? featured.short : undefined
-        }
+        subtitle={headerSubtitle}
         backgroundImage={heroImage}
       />
 
@@ -209,36 +218,6 @@ export default async function ServicePage({
           )}
         </main>
       )}
-
-      {/* Related Services */}
-      {/* <section
-        className="bg-[var(--color-paper)] py-[var(--section-y)]"
-        aria-labelledby="related-services"
-      >
-        <div className="mx-auto max-w-[1240px] px-[clamp(16px,4vw,48px)]">
-          <h2
-            id="related-services"
-            className="mb-10 text-center font-serif text-3xl font-medium text-[var(--color-grey-dark)] md:text-4xl"
-          >
-            Other Services
-          </h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {[...FEATURED_SERVICES, ...ALSO_SERVICES]
-              .filter((s) => s.slug !== slug)
-              .map((s) => (
-                <Link
-                  key={s.slug}
-                  href={`/services/${s.slug}`}
-                  className="group rounded-sm border border-[var(--color-grey-soft)] bg-white p-6 transition-all hover:border-[var(--color-accent)] hover:shadow-soft"
-                >
-                  <h3 className="font-medium text-[var(--color-grey-dark)] transition-colors group-hover:text-[var(--color-accent)]">
-                    {s.title}
-                  </h3>
-                </Link>
-              ))}
-          </div>
-        </div>
-      </section> */}
     </>
   );
 }
