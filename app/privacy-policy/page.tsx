@@ -43,9 +43,9 @@ export default function PrivacyPolicyPage() {
             <p className="text-[17px] leading-relaxed mb-6">If you have questions about this Privacy Policy, please contact us at:</p>
             <address className="not-italic text-[17px] leading-relaxed">
               <p>Ranchi Security Pvt. Ltd.</p>
-              <p>301, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001</p>
+              <p>301/, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001</p>
               <p>Email: security.rsp@gmail.com</p>
-              <p>Phone: 0651-2280191</p>
+              <p>Phone: 7070794888</p>
             </address>
           </div>
         </section>

@@ -40,7 +40,7 @@ const STAGES: StageBlock[] = [
     number: "02",
     title: "Selection",
     subtitle: "Checking & verifying every person",
-    image: "/services/01.png",
+    image: "/services/02.jpeg",
     imageAlt: "Candidate background verification and practical testing",
     description:
       "Every candidate is checked for identity, background, physical fitness, and job ability before they are sent to your workplace.",
@@ -54,7 +54,7 @@ const STAGES: StageBlock[] = [
     number: "03",
     title: "Supply",
     subtitle: "Deploying & managing staff on site",
-    image: "/services/04.jpeg",
+    image: "/services/02.jpeg",
     imageAlt: "Supervised manpower deployment and shift continuity",
     description:
       "We deploy verified workers on time, handle shift attendance and statutory compliance, and provide immediate backup whenever required.",

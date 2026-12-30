@@ -1,7 +1,7 @@
 
 import { PageHeader } from "@/src/components/ui/PageHeader";
 import { Services } from "@/src/components/services/Services";
-import { OutsourcingServices } from "@/src/components/services/OutsourcingServices";
+// import { OutsourcingServices } from "@/src/components/services/OutsourcingServices";
 import { ALSO_SERVICES } from "@/src/data/services";
 import Link from "next/link";
 import ServicesShowcaseSection from "@/src/components/services/FeaturedServicesSection";
@@ -26,11 +26,11 @@ export default function ServicesPage() {
         {/* <Services /> */}
         <ServicesShowcaseSection/>
 
-        <OutsourcingServices />
+        {/* <OutsourcingServices /> */}
 
         <LegacyAndApproachSection/>
 
-        <section
+        {/* <section
           className="bg-white py-[var(--section-y)]"
           aria-labelledby="also-services"
         >
@@ -56,7 +56,7 @@ export default function ServicesPage() {
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
       </main>
     </>
   );

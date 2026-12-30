@@ -13,9 +13,9 @@ const SERVICES = [
 ] as const;
 
 const OFFICE_ADDRESS =
-  "301, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001, Jharkhand, India";
+  "301/302, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001, Jharkhand, India";
 
-const PHONES = ["0651-2280191", "89234012013", "89234615297"] as const;
+const PHONES = ["7070794888", "89234012013", "89234615297"] as const;
 const EMAIL = "security.rsp@gmail.com";
 
 export function ConsultationFormSection() {

@@ -50,8 +50,7 @@ export const ABOUT = {
   stats: [
     { label: "Personnel deployed", count: 40000, suffix: "+" },
     { label: "Youth trained & certified", count: 25000, suffix: "+" },
-    { label: "Ex-servicemen deployed", count: 500, suffix: "+" },
-    { label: "Group organisations", count: 3, suffix: "" },
+    { label: "Ex-servicemen deployed", count: 1000, suffix: "+" },
   ],
 
   // Our group of three organisations

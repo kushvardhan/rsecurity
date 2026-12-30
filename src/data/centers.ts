@@ -27,13 +27,13 @@ export const RS_CENTERS: readonly RsCenter[] = [
     code: "HQ · RNC",
     name: "Corporate Head Office — Ranchi",
     shortTitle: "Corporate Head Office — Ranchi",
-    subtitle: "301, Girdhar Plaza, Harmu Bypass Road, Ranchi - 834001",
+    subtitle: "301/302, Girdhar Plaza, Harmu Bypass Road, Ranchi - 834001",
     category: "Head Office",
     district: "Ranchi",
     state: "Jharkhand",
-    address: "301, Girdhar Plaza, Opp. Gaushala, Harmu Bypass Road, Ranchi",
+    address: "301/302, Girdhar Plaza, Opp. Gaushala, Harmu Bypass Road, Ranchi",
     pincode: "834001",
-    phones: ["0651-2280191", "89234012013", "89234615297"],
+    phones: ["7070794888", "89234012013", "89234615297"],
     email: "security.rsp@gmail.com",
     programs: [
       "Corporate Security Deployment",
@@ -57,7 +57,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Jharkhand",
     address: "Sundar Nagar, Near ITI Ground, Hehal, Ranchi",
     pincode: "834005",
-    phones: ["0651-2280191", "89234012013"],
+    phones: ["7070794888", "89234012013"],
     email: "security.rsp@gmail.com",
     programs: [
       "Unarmed Security Guard (NSDC / THSC)",
@@ -81,7 +81,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Jharkhand",
     address: "Village Marda, DSP Road Area, Gumla",
     pincode: "835207",
-    phones: ["0651-2280191", "89234615297"],
+    phones: ["7070794888", "89234615297"],
     email: "security.rsp@gmail.com",
     programs: [
       "Security Guard (DDU-GKY / JSDMS)",
@@ -105,7 +105,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Jharkhand",
     address: "Manjhatoli Campus (12.5-Acre Residential Facility), Gumla",
     pincode: "835233",
-    phones: ["0651-2280191", "89234012013"],
+    phones: ["7070794888", "89234012013"],
     email: "security.rsp@gmail.com",
     programs: [
       "Security Guard Training",
@@ -129,7 +129,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Jharkhand",
     address: "Karra Block Skill Campus, Khunti District",
     pincode: "835209",
-    phones: ["0651-2280191", "89234615297"],
+    phones: ["7070794888", "89234615297"],
     email: "security.rsp@gmail.com",
     programs: [
       "Security & Facility Operations",
@@ -153,7 +153,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Odisha",
     address: "Karamdihi, Block Subdega (OSDA Approved Campus), Sundargarh",
     pincode: "770002",
-    phones: ["0651-2280191", "89234012013"],
+    phones: ["7070794888", "89234012013"],
     email: "security.rsp@gmail.com",
     programs: [
       "2 & 3-Wheeler Electric Vehicle Technician",
@@ -177,7 +177,7 @@ export const RS_CENTERS: readonly RsCenter[] = [
     state: "Bihar",
     address: "Regional Coordination & Candidate Mobilization Desk, Patna",
     pincode: "800001",
-    phones: ["0651-2280191", "89234615297"],
+    phones: ["7070794888", "89234615297"],
     email: "security.rsp@gmail.com",
     programs: [
       "Candidate Mobilization & Enrollment",

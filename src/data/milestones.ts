@@ -12,12 +12,12 @@ export const milestones: Milestone[] = [
     title: "The Inception",
     text: "Founded by dedicated ex-servicemen, laying the bedrock of discipline and integrity.",
   },
-  {
-    id: "group",
-    year: "Expansion",
-    title: "Three-Organisation Group",
-    text: "Evolved into a robust three-organisation enterprise to better serve diverse security needs.",
-  },
+  // {
+  //   id: "group",
+  //   year: "Expansion",
+  //   title: "Three-Organisation Group",
+  //   text: "Evolved into a robust three-organisation enterprise to better serve diverse security needs.",
+  // },
   {
     id: "growth",
     year: "Growth",

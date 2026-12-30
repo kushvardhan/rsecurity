@@ -15,7 +15,7 @@ const SERVICES = [
 ] as const;
 
 const OFFICE_ADDRESS =
-  "301, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001, Jharkhand, India";
+  "301/302, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001, Jharkhand, India";
 
 
 export default function ContactPage() {

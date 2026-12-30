@@ -9,10 +9,10 @@ export const SITE = {
 
   contact: {
     // TODO: add real phone number
-    phone: "0651-2280191, 09234012013, 09234615297",
+    phone: "7070794888, 09234012013, 09234615297",
     email: "security.rsp@gmail.com",
     // TODO: add real office address
-    address: "301, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001",
+    address: "301/302, Girdhar Plaza, Opp Gaushala, Harmu Bypass Road, Ranchi-834001",
   },
 
   socials: [

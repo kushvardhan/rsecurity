@@ -38,7 +38,7 @@ export const SECTOR_BRIEFS: SectorBrief[] = [
     code: "02",
     label: "Mines",
     title: "Mining Security",
-    image: "/services/02.jpeg",
+    image: "/services/01.png",
     imageAlt: "Mining site access control and high-speed patrol supervision",
     lead: "Access control, workforce safety, emergency evacuation accountability, and site-compliant high-speed patrols across mine sites.",
     desktopNote:
@@ -54,7 +54,7 @@ export const SECTOR_BRIEFS: SectorBrief[] = [
     code: "03",
     label: "Retail",
     title: "Retail Security",
-    image: "/services/04.jpeg",
+    image: "/services/01.png",
     imageAlt: "Retail showroom and commercial floor security",
     lead: "Attentive floor presence and structured loss prevention across showrooms and commercial retail spaces.",
     desktopNote:
@@ -86,7 +86,7 @@ export const SECTOR_BRIEFS: SectorBrief[] = [
     code: "05",
     label: "Hospitals",
     title: "Hospital Security",
-    image: "/services/02.jpeg",
+    image: "/services/01.png",
     imageAlt: "Hospital campus access control and patient safety",
     lead: "Orderly access control, emergency lane clarity, and calm protection for patients, staff, and facilities.",
     desktopNote:
@@ -102,7 +102,7 @@ export const SECTOR_BRIEFS: SectorBrief[] = [
     code: "06",
     label: "Township",
     title: "Township Security",
-    image: "/services/04.jpeg",
+    image: "/services/01.png",
     imageAlt: "Residential township gate management and patrol",
     lead: "Structured main-gate verification, internal beat patrols, and dependable residential colony safety.",
     desktopNote:

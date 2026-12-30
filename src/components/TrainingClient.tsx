@@ -23,6 +23,18 @@ const CENTRES: Centre[] = [
   {
     no: "01",
     name: "Shridhar Gyan Sansthan",
+    location: "Hehal, Ranchi · Jharkhand",
+    address: "Sundar Nagar, Near ITI Ground, Hehal, Ranchi – 834005.",
+    affiliation:
+      "SSSDC, a unit of NSDC, Ministry of Skill Development and Entrepreneurship (MSDE), and approved by CAPSI.",
+    description:
+      "A well-equipped training centre in Ranchi combining classroom instruction with practical modern-day security training.",
+    image: "/centers/hehal.png",
+    alt: "Shridhar Gyan Sansthan training campus at Ranchi",
+  },
+  {
+    no: "02",
+    name: "Shridhar Gyan Sansthan",
     location: "Marda, Gumla · Jharkhand",
     address: "Village – Marda, P.O. Nawagarh, P.S. Raidih, Gumla – 835207.",
     area: "15,000 sq. ft.",
@@ -33,18 +45,7 @@ const CENTRES: Centre[] = [
     image: "/centers/marda.png",
     alt: "Shridhar Gyan Sansthan campus at Marda, Gumla",
   },
-  {
-    no: "02",
-    name: "Shridhar Gyan Sansthan",
-    location: "Hehal, Ranchi · Jharkhand",
-    address: "Sundar Nagar, Near ITI Ground, Hehal, Ranchi – 834005.",
-    affiliation:
-      "SSSDC, a unit of NSDC, Ministry of Skill Development and Entrepreneurship (MSDE), and approved by CAPSI.",
-    description:
-      "A well-equipped training centre in Ranchi combining classroom instruction with practical modern-day security training.",
-    image: "/services/02.jpeg",
-    alt: "Shridhar Gyan Sansthan training campus at Ranchi",
-  },
+  
   {
   no: "03",
   name: "Shridhar Gyan Sansthan",
@@ -55,7 +56,7 @@ const CENTRES: Centre[] = [
     "SMART NSDC and Management & Entrepreneurship and Professional Skills Council (MEPSC). The centre has received the highest 5-Star grading for Security Guard training.",
   description:
     "A large-scale skill development and vocational training centre offering training in Security Guard, Sewing Machine Operator, Light Motor Vehicle and Customer Care Executive (Call Centre) courses.",
-  image: "/services/03.jpeg",
+  image: "/centers/manjhatoli.png",
   alt: "Shridhar Gyan Sansthan training centre at Manjhatoli, Gumla",
 },
 {
@@ -68,8 +69,21 @@ const CENTRES: Centre[] = [
     "Approved by the National Skill Development Corporation (NSDC).",
   description:
     "A well-equipped Multi-Skill Development Training Centre offering vocational training in Self-Employed Tailor and Call Center Executive courses, supporting employment and entrepreneurship opportunities for local youth.",
-  image: "/services/04.jpeg",
+  image: "/centers/karra.png",
   alt: "Shridhar Gyan Sansthan training centre at Karra, Khunti",
+},
+{
+  no: "05",
+  name: "Shridhar Gyan Sansthan",
+  location: "Karamdihi, Subdega, Sundargarh · Odisha",
+  address: "Karamdihi, Block – Subdega, District – Sundargarh, Odisha – 770002, India.",
+  area: "52,272 sq. ft.",
+  affiliation:
+    "Approved by the Odisha Skill Development Authority (OSDA).",
+  description:
+    "A well-equipped Multi-Skill Development Training Centre offering vocational training in Solar Lighting Assembler, Counter Sales Executive, and Three-Wheeler Electric Vehicle Technician courses, empowering local youth with practical skills and employment and entrepreneurship opportunities.",
+  image: "/centers/sundargarh.png",
+  alt: "Shridhar Gyan Sansthan training centre at Karamdihi, Sundargarh, Odisha",
 },
 
   // {
@@ -129,6 +143,8 @@ const CENTRES: Centre[] = [
 
 const COUNCILS = [
   { code: "NSDC", label: "National Skill Development Corporation" },
+  { code: "MEPSC", label: "Management & Entrepreneurship and Professional Skills Council" },
+  { code: "MSDE", label: "Ministry of Skill Development and Entrepreneurship" },
   { code: "SSSDC", label: "Security Sector Skill Development Council" },
   { code: "THSC", label: "Tourism & Hospitality Skill Council" },
   { code: "CAPSI", label: "Central Association of Private Security Industry" },
@@ -297,11 +313,6 @@ export function TrainingClient({ serviceTitle }: TrainingClientProps) {
             );
           })}
         </div>
-
-        <p className="mt-8 text-xs leading-relaxed text-[#161618]/60">
-          Ranchi Security&apos;s published page mentions seven approved training
-          centres, while listing six named centre profiles on the page.
-        </p>
       </section>
     </main>
   );

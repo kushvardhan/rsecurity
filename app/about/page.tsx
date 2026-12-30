@@ -1,5 +1,4 @@
 import {
-  AboutGroup,
   AboutJourney,
   AboutPillars,
   AboutStory,
@@ -17,7 +16,7 @@ export default function AboutPage() {
     <>
       <AboutStory />
       <AboutJourney />
-      <AboutGroup />
+      {/* <AboutGroup /> */}
       <AboutPillars />
       <Membership variant="editorial" />
     </>
