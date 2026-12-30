@@ -52,7 +52,7 @@ export const FEATURED_SERVICES: FeaturedService[] = [
       "Accredited Skill Training Centres since 2012, developing skilled professionals under NSQF through MEPSC and NSDC.",
     long:
       "Since 2012, our Skill Training Centres have been accredited by the Management & Entrepreneurship and Professional Skills Council (MEPSC) and the National Skill Development Corporation (NSDC), under the Ministry of Skill Development and Entrepreneurship, Government of India. We train young men and women under the National Skill Qualification Framework (NSQF), equipping them with professional skills and industry-relevant competencies to elevate professionalism across the security and services sector.",
-    image: "/services/04.jpeg",
+    image: "centers/training-pc-image.png",
     focal: "center center",
     tag: "03",
     todo: false,

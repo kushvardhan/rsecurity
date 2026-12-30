@@ -56,8 +56,21 @@ export const OPENINGS: JobOpening[] = [
     salary: "₹20,000–₹27,000",
   },
   {
+  id: "account-manager-executive",
+  number: "04",
+  title: "Account Manager/Executive",
+  employer: NOT_SPECIFIED,
+  vacancies: NOT_SPECIFIED,
+  eligibility: NOT_SPECIFIED,
+  qualification: NOT_SPECIFIED,
+  experience: NOT_SPECIFIED,
+  age: NOT_SPECIFIED,
+  height: NOT_SPECIFIED,
+  salary: NOT_SPECIFIED,
+ },
+  {
     id: "trainer",
-    number: "04",
+    number: "05",
     title: "Trainer (Security, Sewing Machine Operator, Driving, IT)",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "10",
@@ -71,7 +84,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "tele-caller",
-    number: "05",
+    number: "06",
     title: "Tele-caller",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "5",
@@ -84,7 +97,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "data-entry-operator",
-    number: "06",
+    number: "07",
     title: "Data Entry Operator",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "20",
@@ -97,7 +110,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "training-coordinator",
-    number: "07",
+    number: "08",
     title: "Training Coordinator",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "5",
@@ -110,7 +123,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "warden",
-    number: "08",
+    number: "09",
     title: "Warden",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "2 (1 Male, 1 Female)",
@@ -123,7 +136,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "security-guard",
-    number: "09",
+    number: "10",
     title: "Security Guard",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "100",
@@ -136,7 +149,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "cook",
-    number: "10",
+    number: "11",
     title: "Cook",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "2",
@@ -149,7 +162,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "housekeeping-staff",
-    number: "11",
+    number: "12",
     title: "Housekeeping Staff",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "2",
@@ -162,7 +175,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "mobilizer",
-    number: "12",
+    number: "13",
     title: "Mobilizer",
     employer: "Ranchi Security Pvt Ltd",
     vacancies: "100",
@@ -175,7 +188,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "travel-consultant",
-    number: "13",
+    number: "14",
     title: "Travel Consultant",
     employer: "Barkha Consultancy",
     vacancies: "4",
@@ -188,7 +201,7 @@ export const OPENINGS: JobOpening[] = [
   },
   {
     id: "security-guard-cum-machine-operator",
-    number: "14",
+    number: "15",
     title: "Security Guard-Cum-Machine Operator",
     employer: "Silver Spark Apparel Ltd",
     vacancies: "100",
@@ -199,4 +212,5 @@ export const OPENINGS: JobOpening[] = [
     height: "5'2\" and above",
     salary: "₹14,000",
   },
+  
 ];

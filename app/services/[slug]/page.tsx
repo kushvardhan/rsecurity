@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { IndustrialSecurityClient } from "@/src/components/IndustrialSecurityClient";
 import { ManpowerClient } from "@/src/components/ManPowerClient";
+import { Suspense } from "react";
 
 const DYNAMIC_SERVICE_SLUGS = ["industrial", "manpower", "training"] as const;
 
@@ -96,7 +97,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServicePage({
+async function ServicePageContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -141,7 +142,6 @@ export default async function ServicePage({
         />
       ) : slug === "training" ? (
         <TrainingClient
-          heroImage={heroImage}
           serviceTitle={service.title}
         />
       ) : (
@@ -219,5 +219,21 @@ export default async function ServicePage({
         </main>
       )}
     </>
+  );
+}
+
+export default function ServicePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-[60vh] bg-white" aria-busy="true" />
+      }
+    >
+      <ServicePageContent params={params} />
+    </Suspense>
   );
 }
