@@ -1,7 +1,10 @@
 import {
-  AboutJourney,
-  AboutPillars,
+  AboutHero,
   AboutStory,
+  CredentialsSection,
+  JourneySection,
+  LeadershipSection,
+  WhyChooseUsSection,
 } from "@/src/components/about/AboutEditorial";
 import { Membership } from "@/src/components/membership/Membership";
 
@@ -14,10 +17,11 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <>
-      <AboutStory />
-      <AboutJourney />
-      {/* <AboutGroup /> */}
-      <AboutPillars />
+      <AboutHero />
+      <LeadershipSection />
+      <JourneySection />
+      <WhyChooseUsSection />
+      <CredentialsSection />
       <Membership variant="editorial" />
     </>
   );

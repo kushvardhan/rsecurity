@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { SmoothScroll } from "@/src/components/SmoothScroll";
 import { Preloader } from "@/src/components/Preloader";
@@ -28,14 +29,18 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script
+        <Script
+          id="rs-preload-state"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `try { if (sessionStorage.getItem("rs-preloaded")) document.documentElement.setAttribute("data-preloaded","1") } catch(e){} `,
           }}
         />
       
-        <script
+        <Script
+          id="organization-schema"
           type="application/ld+json"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
